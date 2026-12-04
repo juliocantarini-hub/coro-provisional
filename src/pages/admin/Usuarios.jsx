@@ -95,7 +95,7 @@ function imprimirListado(usuarios, camposSeleccionados) {
     </head>
     <body>
       <div class="encabezado">
-        <h1>Coro Almafuerte</h1>
+        <h1>${import.meta.env.VITE_CORO_NOMBRE || 'Coro'}</h1>
         ${director ? `<div class="director">Director/a: ${director.nombre}</div>` : ''}
         <div class="fecha">Generado el ${new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
       </div>
