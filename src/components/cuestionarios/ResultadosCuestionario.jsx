@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useResultadosCuestionario, tieneRespuesta, textoRespuesta, tipoLabel, descargarCSV } from '../../hooks/useCuestionarios'
+import { useResultadosCuestionario, tieneRespuesta, tipoLabel, descargarCSV } from '../../hooks/useCuestionarios'
 
 const VERDE = '#0F6E56'
 const CUERDAS = ['soprano', 'mezzo', 'contralto', 'tenor', 'baritono', 'bajo']
@@ -104,29 +104,101 @@ function ResultadoPregunta({ p, numero, respuestas }) {
   )
 }
 
+const VOCES_COLOR = {
+  soprano:   { bg: '#FAECE7', color: '#712B13' },
+  mezzo:     { bg: '#FBEFF3', color: '#6E1C3D' },
+  contralto: { bg: '#F3EFF8', color: '#3D1C6E' },
+  tenor:     { bg: '#E6F1FB', color: '#042C53' },
+  baritono:  { bg: '#E9F0F7', color: '#1C3A5A' },
+  bajo:      { bg: '#E1F5EE', color: '#04342C' },
+}
+const colorVoz = (v) => VOCES_COLOR[(v || '').toLowerCase()] || { bg: '#F1EFE8', color: '#5F5E5A' }
+const iniciales = (n) => (n || '?').split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase()
+const CARAS = ['😞', '🙁', '😐', '🙂', '😄']
+const TXT_ESCALA = ['Muy poco', 'Poco', 'Regular', 'Bastante', 'Muchísimo']
+
+// Una respuesta, mostrada según el tipo de pregunta
+function ValorRespuesta({ p, valor }) {
+  if (!tieneRespuesta(valor)) return <div style={{ fontSize: '13px', color: '#B4B2A9', fontStyle: 'italic' }}>Sin responder</div>
+
+  if (p.tipo === 'escala') {
+    const n = Number(valor)
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '4px' }}>
+          {[1, 2, 3, 4, 5].map(v => (
+            <span key={v} style={{
+              width: '30px', height: '30px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: v === n ? '18px' : '13px', background: v === n ? '#E1F5EE' : '#F8F7F3',
+              border: `1px solid ${v === n ? VERDE : 'transparent'}`, color: '#B4B2A9', fontWeight: 600,
+            }}>{v === n ? CARAS[v - 1] : v}</span>
+          ))}
+        </div>
+        <span style={{ fontSize: '13px', color: VERDE, fontWeight: 600 }}>{n} de 5 · {TXT_ESCALA[n - 1]}</span>
+      </div>
+    )
+  }
+  if (p.tipo === 'texto') {
+    return (
+      <div style={{ fontSize: '14px', color: '#2C2C2A', lineHeight: 1.55, whiteSpace: 'pre-wrap', borderLeft: '3px solid #DCD0EE', paddingLeft: '12px' }}>
+        {valor}
+      </div>
+    )
+  }
+  const lista = Array.isArray(valor) ? valor : [valor]
+  const icono = p.tipo === 'obras' ? '♪ ' : ''
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+      {lista.map(v => (
+        <span key={v} style={{
+          fontSize: '13px', padding: '5px 12px', borderRadius: '16px', fontWeight: 500,
+          background: p.tipo === 'obras' ? '#F3EFF8' : '#E1F5EE', color: p.tipo === 'obras' ? '#3D1C6E' : '#04342C',
+        }}>{icono}{v}</span>
+      ))}
+    </div>
+  )
+}
+
 function RespuestasPersona({ r, preguntas }) {
   const [abierta, setAbierta] = useState(false)
+  const cv = colorVoz(r.voz)
+  const respondidas = preguntas.filter(p => tieneRespuesta(r.respuestas?.[p.id])).length
+
   return (
-    <div style={{ background: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '12px', marginBottom: '8px', overflow: 'hidden' }}>
+    <div style={{ background: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '14px', marginBottom: '10px', overflow: 'hidden', boxShadow: abierta ? '0 2px 10px rgba(0,0,0,0.05)' : 'none' }}>
       <button onClick={() => setAbierta(a => !a)}
-        style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', gap: '10px' }}>
-        <span>
-          <span style={{ fontSize: '14px', fontWeight: 600, color: '#1A1A18' }}>{r.nombre}</span>
-          <span style={{ fontSize: '12px', color: '#888780', textTransform: 'capitalize' }}>{r.voz ? ` · ${r.voz}` : ''}</span>
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+        <span style={{ width: '40px', height: '40px', borderRadius: '50%', background: cv.bg, color: cv.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 700, flexShrink: 0 }}>
+          {iniciales(r.nombre)}
         </span>
-        <span style={{ fontSize: '11px', color: r.enviado_en ? VERDE : '#8A5A00', whiteSpace: 'nowrap' }}>
-          {r.enviado_en ? `✓ ${fecha(r.enviado_en)}` : 'Sin terminar'} {abierta ? '▴' : '▾'}
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: '15px', fontWeight: 600, color: '#1A1A18' }}>{r.nombre}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px', flexWrap: 'wrap' }}>
+            {r.voz && <span style={{ fontSize: '11px', fontWeight: 600, color: cv.color, background: cv.bg, padding: '2px 8px', borderRadius: '10px', textTransform: 'capitalize' }}>{r.voz}</span>}
+            <span style={{ fontSize: '12px', color: '#888780' }}>{respondidas} de {preguntas.length} respondidas</span>
+          </span>
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          <span style={{ fontSize: '11px', fontWeight: 600, padding: '3px 9px', borderRadius: '10px', whiteSpace: 'nowrap',
+            color: r.enviado_en ? VERDE : '#8A5A00', background: r.enviado_en ? '#E1F5EE' : '#FFF3D6' }}>
+            {r.enviado_en ? `✓ ${fecha(r.enviado_en)}` : 'Sin terminar'}
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#888780" style={{ transform: abierta ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}>
+            <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/>
+          </svg>
         </span>
       </button>
+
       {abierta && (
-        <div style={{ padding: '0 16px 14px', borderTop: '1px solid #F1EFE8' }}>
+        <div style={{ padding: '4px 16px 16px', background: '#FCFBF9', borderTop: '1px solid #F1EFE8' }}>
           {preguntas.map((p, i) => (
-            <div key={p.id} style={{ paddingTop: '10px' }}>
-              <div style={{ fontSize: '12px', color: '#888780' }}>{i + 1}. {p.texto}</div>
-              <div style={{ fontSize: '13px', color: tieneRespuesta(r.respuestas?.[p.id]) ? '#2C2C2A' : '#B4B2A9', whiteSpace: 'pre-wrap', marginTop: '2px' }}>
-                {p.tipo === 'escala' && tieneRespuesta(r.respuestas?.[p.id])
-                  ? `${r.respuestas[p.id]} de 5 ${['😞', '🙁', '😐', '🙂', '😄'][Number(r.respuestas[p.id]) - 1] || ''}`
-                  : (textoRespuesta(r.respuestas?.[p.id]) || 'Sin responder')}
+            <div key={p.id} style={{ display: 'flex', gap: '12px', padding: '14px 0', borderBottom: i < preguntas.length - 1 ? '1px solid #F1EFE8' : 'none' }}>
+              <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#F1EFE8', color: '#888780', fontSize: '11px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
+                {i + 1}
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: '12px', fontWeight: 600, color: '#5F5E5A', marginBottom: '8px', lineHeight: 1.4 }}>{p.texto}</div>
+                <ValorRespuesta p={p} valor={r.respuestas?.[p.id]} />
               </div>
             </div>
           ))}
