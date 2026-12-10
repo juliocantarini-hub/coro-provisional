@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getCoroActual } from '../../lib/coro'
 import { useEncuestasAdmin, useEncuestaPorId, useCrearEncuesta } from '../../hooks/useEncuestas'
 import EncuestaWidget from '../../components/EncuestaWidget'
+import CuestionariosAdmin from '../../components/cuestionarios/CuestionariosAdmin'
 
 const inputStyle = { width: '100%', height: '38px', border: '1px solid #D3D1C7', borderRadius: '8px', padding: '0 12px', fontSize: '13px', color: '#1A1A18', background: '#FFFFFF', outline: 'none', boxSizing: 'border-box' }
 
@@ -218,7 +219,39 @@ function EncuestaAdminItem({ encuestaId, onEliminada }) {
   )
 }
 
+function Pestanas({ activa, onCambio }) {
+  const tab = (on) => ({
+    flex: '0 1 auto', padding: '7px 16px', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '13px',
+    background: on ? '#FFFFFF' : 'transparent', color: on ? '#1A1A18' : '#888780', fontWeight: on ? 600 : 400,
+    boxShadow: on ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+  })
+  return (
+    <div style={{ display: 'inline-flex', gap: '4px', background: '#F1EFE8', borderRadius: '10px', padding: '4px', marginBottom: '18px' }}>
+      <button style={tab(activa === 'encuestas')} onClick={() => onCambio('encuestas')}>📊 Encuestas</button>
+      <button style={tab(activa === 'cuestionarios')} onClick={() => onCambio('cuestionarios')}>📝 Cuestionarios</button>
+    </div>
+  )
+}
+
 export default function EncuestasAdmin() {
+  const [pestana, setPestana] = useState(() => {
+    try { return sessionStorage.getItem('encuestas_pestana') || 'encuestas' } catch { return 'encuestas' }
+  })
+  const cambiarPestana = (p) => { setPestana(p); try { sessionStorage.setItem('encuestas_pestana', p) } catch { /* sin almacenamiento */ } }
+
+  if (pestana === 'cuestionarios') {
+    return (
+      <div>
+        <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 12px' }}>Encuestas</h2>
+        <Pestanas activa={pestana} onCambio={cambiarPestana} />
+        <CuestionariosAdmin />
+      </div>
+    )
+  }
+  return <EncuestasSimples pestanas={<Pestanas activa={pestana} onCambio={cambiarPestana} />} />
+}
+
+function EncuestasSimples({ pestanas }) {
   const { encuestas, cargando, recargar } = useEncuestasAdmin()
   const [mostrarForm, setMostrarForm] = useState(false)
 
@@ -246,6 +279,8 @@ export default function EncuestasAdmin() {
           Nueva encuesta
         </button>
       </div>
+
+      {pestanas}
 
       {cargando && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

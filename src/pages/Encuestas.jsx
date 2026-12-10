@@ -1,5 +1,9 @@
+import { useSearchParams } from 'react-router-dom'
 import { useEncuestasCantante, useEncuestaPorId } from '../hooks/useEncuestas'
+import { useCuestionariosCantante } from '../hooks/useCuestionarios'
 import EncuestaWidget from '../components/EncuestaWidget'
+import ListaCuestionariosCantante from '../components/cuestionarios/ListaCuestionariosCantante'
+import ResponderCuestionario from '../components/cuestionarios/ResponderCuestionario'
 
 function EncuestaCantanteItem({ encuestaId }) {
   const { encuesta, resultados, miVoto, votar } = useEncuestaPorId(encuestaId)
@@ -19,7 +23,15 @@ function EncuestaCantanteItem({ encuestaId }) {
 }
 
 export default function Encuestas() {
-  const { encuestas, cargando } = useEncuestasCantante()
+  const { encuestas, cargando: cargandoEncuestas } = useEncuestasCantante()
+  const { cuestionarios, cargando: cargandoCuestionarios, recargar: recargarCuestionarios } = useCuestionariosCantante()
+  const cargando = cargandoEncuestas || cargandoCuestionarios
+  const [params, setParams] = useSearchParams()
+  const cuestionarioId = params.get('cuestionario')
+
+  if (cuestionarioId) {
+    return <ResponderCuestionario cuestionarioId={cuestionarioId} onVolver={() => { setParams({}); recargarCuestionarios() }} />
+  }
 
   return (
     <div>
@@ -28,7 +40,10 @@ export default function Encuestas() {
           Encuestas
         </h2>
         <p style={{ fontSize: '12px', color: '#888780', margin: 0 }}>
-          {cargando ? 'Cargando...' : `${encuestas.length} encuesta${encuestas.length !== 1 ? 's' : ''}`}
+          {cargando ? 'Cargando...' : [
+            cuestionarios.length ? `${cuestionarios.length} cuestionario${cuestionarios.length !== 1 ? 's' : ''}` : null,
+            `${encuestas.length} encuesta${encuestas.length !== 1 ? 's' : ''}`,
+          ].filter(Boolean).join(' · ')}
         </p>
       </div>
 
@@ -39,7 +54,15 @@ export default function Encuestas() {
         </div>
       )}
 
-      {!cargando && encuestas.length === 0 && (
+      {!cargando && <ListaCuestionariosCantante cuestionarios={cuestionarios} onAbrir={id => { setParams({ cuestionario: id }); window.scrollTo(0, 0) }} />}
+
+      {!cargando && encuestas.length > 0 && (
+        <div style={{ fontSize: '11px', fontWeight: 600, color: '#888780', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
+          Encuestas
+        </div>
+      )}
+
+      {!cargando && encuestas.length === 0 && cuestionarios.length === 0 && (
         <div style={{ textAlign: 'center', padding: '32px', color: '#888780', fontSize: '13px' }}>
           Todavía no hay encuestas.
         </div>

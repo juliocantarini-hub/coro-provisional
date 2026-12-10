@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useAvisos } from '../../hooks/useAvisos'
 import { usePresencia } from '../../hooks/usePresencia'
 import { useEncuestasActivas } from '../../hooks/useEncuestas'
+import { useCuestionariosPendientes } from '../../hooks/useCuestionarios'
 
 // Menú agrupado por tema (modelo "lista con secciones"): cada grupo tiene un título
 // chico arriba; el primero va sin título.
@@ -169,7 +170,8 @@ export default function Sidebar({ seccionAdmin, toggleAdmin, onNavegar, ancho = 
   }, [recargarAvisos])
   const activos = usePresencia()
   const { encuestas: encuestasActivas } = useEncuestasActivas()
-  const encuestasPendientes = encuestasActivas.filter(e => !e.yaVote).length
+  const { pendientes: cuestionariosPendientes } = useCuestionariosPendientes()
+  const encuestasPendientes = encuestasActivas.filter(e => !e.yaVote).length + cuestionariosPendientes.length
   const [mostrarAyuda, setMostrarAyuda] = useState(false)
   const [zoom, setZoom] = useState(getZoom)
   const [padding, setPadding] = useState(() => getPadding(compacto))

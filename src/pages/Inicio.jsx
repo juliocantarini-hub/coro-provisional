@@ -7,6 +7,7 @@ import { useAvisos, tiempoRelativo, TIPO_AVISO } from '../hooks/useAvisos'
 import { useArticulos } from '../hooks/useBlog'
 import MisPagos from '../components/MisPagos'
 import EncuestaDashboard from '../components/EncuestaDashboard'
+import CuestionarioPendienteInicio from '../components/cuestionarios/CuestionarioPendienteInicio'
 import ConfirmarProximo from '../components/ConfirmarProximo'
 import MensajeSorpresa from '../components/MensajeSorpresa'
 import { useMensajeSorpresa } from '../hooks/useMensajeSorpresa'
@@ -132,6 +133,9 @@ export default function Inicio() {
 
       {/* Encuesta activa — solo aparece si hay una encuesta abierta */}
       <EncuestaDashboard esAdmin={false} />
+
+      {/* Cuestionario abierto que todavía no envié */}
+      <CuestionarioPendienteInicio />
 
       <div style={{ display: 'grid', gridTemplateColumns: movil ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', gap: '16px' }}>
         <Seccion titulo="Estudia esta semana" linkLabel="Ver todo" onLink={() => navigate('/repertorio')}>
