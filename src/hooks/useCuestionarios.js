@@ -10,7 +10,7 @@ import { getCoroActual } from '../lib/coro'
 
 export const TIPOS_PREGUNTA = [
   { valor: 'texto',    label: 'Texto libre',              ayuda: 'Respuesta escrita' },
-  { valor: 'escala',   label: 'Escala del 1 al 5',        ayuda: '1 = muy poco · 5 = muchísimo' },
+  { valor: 'escala',   label: 'Escala del 1 al 5',        ayuda: 'Con caritas y una palabra en cada número' },
   { valor: 'opcion',   label: 'Una opción',               ayuda: 'Elige una' },
   { valor: 'multiple', label: 'Varias opciones',          ayuda: 'Puede elegir más de una' },
   { valor: 'obras',    label: 'Obras del repertorio',     ayuda: 'Elige entre las obras cargadas' },
@@ -19,6 +19,20 @@ export const TIPOS_PREGUNTA = [
 
 export const tipoLabel = (t) => TIPOS_PREGUNTA.find(x => x.valor === t)?.label || t
 
+// Palabras de la escala 1 a 5. Cada pregunta puede tener las suyas (se guardan en opciones).
+export const CARAS_ESCALA = ['😞', '🙁', '😐', '🙂', '😄']
+export const ESCALAS_SUGERIDAS = [
+  { nombre: 'Cantidad', palabras: ['Muy poco', 'Poco', 'Regular', 'Bastante', 'Muchísimo'] },
+  { nombre: 'Cómo te sentiste', palabras: ['Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien'] },
+  { nombre: 'Satisfacción', palabras: ['Nada conforme', 'Poco', 'Más o menos', 'Conforme', 'Muy conforme'] },
+  { nombre: 'Acuerdo', palabras: ['Nada de acuerdo', 'Poco', 'Neutral', 'De acuerdo', 'Totalmente'] },
+]
+export const palabrasEscala = (p) => {
+  const base = ESCALAS_SUGERIDAS[0].palabras
+  if (!Array.isArray(p?.opciones) || p.opciones.length !== 5) return base
+  return p.opciones.map((x, i) => String(x ?? '').trim() || base[i])  // una vacía toma la de siempre
+}
+
 // Plantilla "Balance de fin de año" (se puede editar antes de publicar)
 export function plantillaBalance(anio = new Date().getFullYear()) {
   return {
@@ -26,7 +40,7 @@ export function plantillaBalance(anio = new Date().getFullYear()) {
     descripcion: 'Queremos saber cómo viviste este año en el coro. Tus respuestas nos ayudan a preparar el que viene. ¡Gracias por tomarte el tiempo!',
     mensaje_final: '¡Gracias por responder! Vamos a leer todo con mucha atención.',
     preguntas: [
-      { tipo: 'escala',   texto: '¿Cómo te sentiste en el coro este año?', obligatoria: true },
+      { tipo: 'escala',   texto: '¿Cómo te sentiste en el coro este año?', obligatoria: true, opciones: ['Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien'] },
       { tipo: 'texto',    texto: '¿Qué fue lo que más disfrutaste?' },
       { tipo: 'obras',    texto: '¿Cuál fue tu obra favorita del año?' },
       { tipo: 'obras',    texto: '¿Qué obra te costó más?' },
@@ -225,7 +239,8 @@ function limpiarPreguntas(preguntas) {
       tipo: p.tipo,
       texto: p.texto.trim(),
       ayuda: p.ayuda?.trim() || null,
-      opciones: ['opcion', 'multiple'].includes(p.tipo) ? (p.opciones || []).map(o => o.trim()).filter(Boolean) : [],
+      opciones: ['opcion', 'multiple'].includes(p.tipo) ? (p.opciones || []).map(o => o.trim()).filter(Boolean)
+        : p.tipo === 'escala' ? palabrasEscala({ opciones: (p.opciones || []).map(o => String(o).trim()) }) : [],
       obligatoria: !!p.obligatoria,
     }))
 }

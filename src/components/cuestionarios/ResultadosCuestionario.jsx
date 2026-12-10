@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useResultadosCuestionario, tieneRespuesta, tipoLabel, descargarCSV } from '../../hooks/useCuestionarios'
+import { useResultadosCuestionario, tieneRespuesta, tipoLabel, descargarCSV, palabrasEscala } from '../../hooks/useCuestionarios'
 
 const VERDE = '#0F6E56'
 const CUERDAS = ['soprano', 'mezzo', 'contralto', 'tenor', 'baritono', 'bajo']
@@ -61,7 +61,7 @@ function ResultadoPregunta({ p, numero, respuestas }) {
         </div>
         {[5, 4, 3, 2, 1].map(v => {
           const quienes = con.filter(r => Number(valor(r)) === v)
-          return <Barra key={v} etiqueta={`${['😞', '🙁', '😐', '🙂', '😄'][v - 1]} ${v}`} cantidad={quienes.length} total={con.length} nombres={quienes.map(r => r.nombre)} />
+          return <Barra key={v} etiqueta={`${['😞', '🙁', '😐', '🙂', '😄'][v - 1]} ${v} · ${palabrasEscala(p)[v - 1]}`} cantidad={quienes.length} total={con.length} nombres={quienes.map(r => r.nombre)} />
         })}
         {porCuerda.length > 1 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
@@ -115,7 +115,6 @@ const VOCES_COLOR = {
 const colorVoz = (v) => VOCES_COLOR[(v || '').toLowerCase()] || { bg: '#F1EFE8', color: '#5F5E5A' }
 const iniciales = (n) => (n || '?').split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase()
 const CARAS = ['😞', '🙁', '😐', '🙂', '😄']
-const TXT_ESCALA = ['Muy poco', 'Poco', 'Regular', 'Bastante', 'Muchísimo']
 
 // Una respuesta, mostrada según el tipo de pregunta
 function ValorRespuesta({ p, valor }) {
@@ -134,7 +133,7 @@ function ValorRespuesta({ p, valor }) {
             }}>{v === n ? CARAS[v - 1] : v}</span>
           ))}
         </div>
-        <span style={{ fontSize: '13px', color: VERDE, fontWeight: 600 }}>{n} de 5 · {TXT_ESCALA[n - 1]}</span>
+        <span style={{ fontSize: '13px', color: VERDE, fontWeight: 600 }}>{n} de 5 · {palabrasEscala(p)[n - 1]}</span>
       </div>
     )
   }

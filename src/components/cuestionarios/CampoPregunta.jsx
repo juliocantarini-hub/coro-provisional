@@ -1,13 +1,7 @@
 // Un campo para responder una pregunta del cuestionario (o para mostrarla en solo lectura)
-const VERDE = '#0F6E56'
+import { CARAS_ESCALA, palabrasEscala } from '../../hooks/useCuestionarios'
 
-const ESCALA = [
-  { v: 1, cara: '😞', txt: 'Muy poco' },
-  { v: 2, cara: '🙁', txt: 'Poco' },
-  { v: 3, cara: '😐', txt: 'Regular' },
-  { v: 4, cara: '🙂', txt: 'Bastante' },
-  { v: 5, cara: '😄', txt: 'Muchísimo' },
-]
+const VERDE = '#0F6E56'
 
 function Chip({ activo, onClick, children, deshabilitado }) {
   return (
@@ -56,7 +50,7 @@ export default function CampoPregunta({ pregunta, numero, valor, onCambio, obras
 
       {p.tipo === 'escala' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '6px' }}>
-          {ESCALA.map(e => {
+          {palabrasEscala(p).map((txt, i) => ({ v: i + 1, cara: CARAS_ESCALA[i], txt })).map(e => {
             const activo = Number(valor) === e.v
             return (
               <button key={e.v} type="button" disabled={soloLectura} onClick={() => onCambio(e.v)}

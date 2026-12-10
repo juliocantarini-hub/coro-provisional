@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TIPOS_PREGUNTA, guardarCuestionario, publicarCuestionario, cargarCuestionarioCompleto, guardarComoPlantilla } from '../../hooks/useCuestionarios'
+import { TIPOS_PREGUNTA, ESCALAS_SUGERIDAS, CARAS_ESCALA, palabrasEscala, guardarCuestionario, publicarCuestionario, cargarCuestionarioCompleto, guardarComoPlantilla } from '../../hooks/useCuestionarios'
 
 const VERDE = '#0F6E56'
 const inputStyle = { width: '100%', height: '38px', border: '1px solid #D3D1C7', borderRadius: '8px', padding: '0 12px', fontSize: '13px', color: '#1A1A18', background: '#FFFFFF', outline: 'none', boxSizing: 'border-box' }
@@ -28,7 +28,12 @@ function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar }) {
     <div style={{ background: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '12px', padding: '14px', marginBottom: '10px' }}>
       <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '10px' }}>
         <span style={{ fontSize: '13px', fontWeight: 700, color: '#B4B2A9', width: '22px' }}>{i + 1}.</span>
-        <select value={p.tipo} onChange={e => set('tipo', e.target.value)} style={{ ...inputStyle, flex: 1, height: '32px', fontSize: '12px' }}>
+        <select value={p.tipo} onChange={e => {
+            const tipo = e.target.value
+            // Las palabras de la escala y las opciones no se mezclan al cambiar de tipo
+            const cambiaEscala = (tipo === 'escala') !== (p.tipo === 'escala')
+            onCambio({ ...p, tipo, opciones: cambiaEscala ? (tipo === 'escala' ? palabrasEscala({}) : ['', '']) : p.opciones })
+          }} style={{ ...inputStyle, flex: 1, height: '32px', fontSize: '12px' }}>
           {TIPOS_PREGUNTA.map(t => <option key={t.valor} value={t.valor}>{t.label}</option>)}
         </select>
         <button type="button" onClick={() => onMover(-1)} disabled={i === 0} style={{ ...botonChico, opacity: i === 0 ? 0.35 : 1 }} title="Subir">↑</button>
@@ -59,7 +64,33 @@ function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar }) {
         </div>
       )}
       {p.tipo === 'obras' && <div style={{ fontSize: '11px', color: '#888780', marginTop: '8px' }}>Las opciones son las obras publicadas del coro. Pueden elegir más de una.</div>}
-      {p.tipo === 'escala' && <div style={{ fontSize: '11px', color: '#888780', marginTop: '8px' }}>1 = muy poco · 5 = muchísimo, con caritas.</div>}
+      {p.tipo === 'escala' && (() => {
+        // Mientras se escribe se respeta lo tipeado (aunque quede vacío); al guardar, una vacía toma la de siempre
+        const palabras = p.opciones?.length === 5 ? p.opciones : palabrasEscala(p)
+        return (
+          <div style={{ marginTop: '10px' }}>
+            <div style={{ fontSize: '11px', color: '#888780', marginBottom: '6px' }}>Palabras debajo de cada número:</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '5px' }}>
+              {palabras.map((w, k) => (
+                <div key={k} style={{ textAlign: 'center', minWidth: 0 }}>
+                  <div style={{ fontSize: '16px' }}>{CARAS_ESCALA[k]}</div>
+                  <input value={w} onChange={e => set('opciones', palabras.map((x, j) => j === k ? e.target.value : x))}
+                    style={{ ...inputStyle, height: '30px', fontSize: '11px', padding: '0 4px', textAlign: 'center' }} />
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px', alignItems: 'center' }}>
+              <span style={{ fontSize: '11px', color: '#B4B2A9' }}>Usar:</span>
+              {ESCALAS_SUGERIDAS.map(e => (
+                <button key={e.nombre} type="button" onClick={() => set('opciones', [...e.palabras])}
+                  style={{ fontSize: '11px', color: '#5F5E5A', background: '#F8F7F3', border: '1px solid #E8E6DF', borderRadius: '12px', padding: '3px 9px', cursor: 'pointer' }}>
+                  {e.palabras[0]} → {e.palabras[4]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })()}
 
       <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#5F5E5A', marginTop: '10px', cursor: 'pointer', width: 'fit-content' }}>
         <input type="checkbox" checked={!!p.obligatoria} onChange={e => set('obligatoria', e.target.checked)} />
