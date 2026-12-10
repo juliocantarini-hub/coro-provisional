@@ -174,6 +174,7 @@ export function useCuestionarioParaResponder(cuestionarioId) {
 // ─── Director: lista de cuestionarios con cuántos respondieron ───
 export function useCuestionariosAdmin() {
   const [cuestionarios, setCuestionarios] = useState([])
+  const [plantilla, setPlantilla] = useState(null)   // la versión propia del Balance, si se guardó
   const [integrantes, setIntegrantes] = useState(0)
   const [cargando, setCargando] = useState(true)
   const [falta, setFalta] = useState(false)
@@ -191,18 +192,20 @@ export function useCuestionariosAdmin() {
     const { data: activos } = await supabase.from('perfiles').select('id')
       .eq('coro_id', coro.id).eq('rol', 'cantante').eq('estado', 'activo')
     setIntegrantes(activos?.length || 0)
-    setCuestionarios((data || []).map(c => ({
+    const todos = (data || []).map(c => ({
       ...c,
       cantidadPreguntas: c.cuestionario_preguntas?.length || 0,
       enviados: (c.cuestionario_respuestas || []).filter(r => r.enviado_en).length,
       aMedias: (c.cuestionario_respuestas || []).filter(r => !r.enviado_en).length,
-    })))
+    }))
+    setPlantilla(todos.find(c => c.es_plantilla) || null)
+    setCuestionarios(todos.filter(c => !c.es_plantilla))
     setFalta(false)
     setCargando(false)
   }, [])
 
   useEffect(() => { cargar() }, [cargar])
-  return { cuestionarios, integrantes, cargando, falta, recargar: cargar }
+  return { cuestionarios, plantilla, integrantes, cargando, falta, recargar: cargar }
 }
 
 // ─── Director: crear, editar, publicar, cerrar, duplicar, eliminar ───
@@ -292,6 +295,37 @@ export async function duplicarCuestionario(id) {
     titulo: `${c.titulo} (copia)`, descripcion: c.descripcion, mensaje_final: c.mensaje_final,
     preguntas: c.preguntas.map(({ id: _id, cuestionario_id: _c, ...p }) => p),
   })
+}
+
+// ─── Plantilla propia del Balance ───
+// Se guarda como un cuestionario más, marcado es_plantilla y siempre en borrador.
+// Al elegir "Balance de fin de año" se usa esta versión en lugar de la que viene con la app.
+export async function guardarComoPlantilla(form, plantillaId) {
+  const r = await guardarCuestionario({
+    id: plantillaId || null,
+    titulo: form.titulo, descripcion: form.descripcion, mensaje_final: form.mensaje_final,
+    // Sin ids: las preguntas de la plantilla son copias, nunca las del cuestionario abierto
+    preguntas: form.preguntas.map(({ id: _id, _k, cuestionario_id: _c, ...p }) => p),
+  })
+  if (!r.ok) return r
+  const { error } = await supabase.from('cuestionarios').update({ es_plantilla: true, estado: 'borrador' }).eq('id', r.id)
+  if (error) {
+    if (!plantillaId) await supabase.from('cuestionarios').delete().eq('id', r.id)
+    return { ok: false, error: 'Falta actualizar la base: corré de nuevo supabase/cuestionarios.sql.' }
+  }
+  return { ok: true, id: r.id }
+}
+
+// Arma el formulario de un nuevo Balance a partir de la plantilla propia (año actualizado)
+export async function inicialDesdePlantilla(plantillaId) {
+  const c = await cargarCuestionarioCompleto(plantillaId)
+  if (!c) return plantillaBalance()
+  const anio = String(new Date().getFullYear())
+  return {
+    titulo: (c.titulo || '').replace(/\b20\d\d\b/, anio),
+    descripcion: c.descripcion, mensaje_final: c.mensaje_final,
+    preguntas: c.preguntas.map(({ id: _id, cuestionario_id: _c, ...p }) => p),
+  }
 }
 
 export async function eliminarCuestionario(id) {

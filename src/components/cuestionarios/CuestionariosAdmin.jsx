@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   useCuestionariosAdmin, plantillaBalance, publicarCuestionario, cambiarEstadoCuestionario,
-  duplicarCuestionario, eliminarCuestionario,
+  duplicarCuestionario, eliminarCuestionario, inicialDesdePlantilla,
 } from '../../hooks/useCuestionarios'
 import EditorCuestionario from './EditorCuestionario'
 import ResultadosCuestionario from './ResultadosCuestionario'
@@ -73,7 +73,8 @@ function Tarjeta({ c, integrantes, onResultados, onEditar, onRecargar }) {
 }
 
 export default function CuestionariosAdmin({ pestanas }) {
-  const { cuestionarios, integrantes, cargando, falta, recargar } = useCuestionariosAdmin()
+  const { cuestionarios, plantilla, integrantes, cargando, falta, recargar } = useCuestionariosAdmin()
+  const [confirmarBorrarPlantilla, setConfirmarBorrarPlantilla] = useState(false)
   const [pantalla, setPantalla] = useState({ tipo: 'lista' })
   const [elegirInicio, setElegirInicio] = useState(false)
 
@@ -81,6 +82,7 @@ export default function CuestionariosAdmin({ pestanas }) {
 
   if (pantalla.tipo === 'editor') {
     return <EditorCuestionario id={pantalla.id} inicial={pantalla.inicial} onCancelar={volver}
+      plantillaId={plantilla?.id} onPlantillaGuardada={() => recargar()}
       onListo={() => volver()} />
   }
   if (pantalla.tipo === 'resultados') {
@@ -110,11 +112,42 @@ export default function CuestionariosAdmin({ pestanas }) {
 
       {elegirInicio && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '18px' }}>
-          <button onClick={() => { setElegirInicio(false); setPantalla({ tipo: 'editor', inicial: plantillaBalance() }) }}
-            style={{ textAlign: 'left', background: '#F3EFF8', border: '1px solid #DCD0EE', borderRadius: '12px', padding: '14px', cursor: 'pointer' }}>
-            <div style={{ fontSize: '14px', fontWeight: 600, color: '#3D1C6E' }}>🎄 Balance de fin de año</div>
-            <div style={{ fontSize: '12px', color: '#5F5E5A', marginTop: '4px', lineHeight: 1.4 }}>10 preguntas listas: cómo se sintieron, qué disfrutaron, obra favorita, qué mejorar, qué cantar, si siguen… Las podés cambiar.</div>
-          </button>
+          <div style={{ background: '#F3EFF8', border: '1px solid #DCD0EE', borderRadius: '12px', overflow: 'hidden' }}>
+            <button onClick={async () => {
+                setElegirInicio(false)
+                setPantalla({ tipo: 'editor', inicial: plantilla ? await inicialDesdePlantilla(plantilla.id) : plantillaBalance() })
+              }}
+              style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '14px', cursor: 'pointer' }}>
+              <div style={{ fontSize: '14px', fontWeight: 600, color: '#3D1C6E' }}>🎄 Balance de fin de año</div>
+              <div style={{ fontSize: '12px', color: '#5F5E5A', marginTop: '4px', lineHeight: 1.4 }}>
+                {plantilla
+                  ? <>Tu versión · {plantilla.cantidadPreguntas} preguntas. Las podés cambiar antes de publicar.</>
+                  : <>10 preguntas listas: cómo se sintieron, qué disfrutaron, obra favorita, qué mejorar, qué cantar, si siguen… Las podés cambiar.</>}
+              </div>
+            </button>
+            {plantilla && (
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', padding: '0 14px 12px', fontSize: '11px' }}>
+                <button onClick={() => { setElegirInicio(false); setPantalla({ tipo: 'editor', inicial: plantillaBalance() }) }}
+                  style={{ fontSize: '11px', color: '#5B3B8C', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline' }}>
+                  Usar la original de CORUM
+                </button>
+                {!confirmarBorrarPlantilla ? (
+                  <button onClick={() => setConfirmarBorrarPlantilla(true)}
+                    style={{ fontSize: '11px', color: '#A32D2D', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline' }}>
+                    Borrar mi versión
+                  </button>
+                ) : (
+                  <span style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <span style={{ color: '#5F5E5A' }}>¿Volver a la original?</span>
+                    <button onClick={async () => { await eliminarCuestionario(plantilla.id); setConfirmarBorrarPlantilla(false); recargar() }}
+                      style={{ fontSize: '11px', color: '#FFFFFF', background: '#A32D2D', border: 'none', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer' }}>Sí</button>
+                    <button onClick={() => setConfirmarBorrarPlantilla(false)}
+                      style={{ fontSize: '11px', color: '#5F5E5A', background: 'none', border: '1px solid #D3D1C7', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer' }}>No</button>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
           <button onClick={() => { setElegirInicio(false); setPantalla({ tipo: 'editor' }) }}
             style={{ textAlign: 'left', background: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '12px', padding: '14px', cursor: 'pointer' }}>
             <div style={{ fontSize: '14px', fontWeight: 600, color: '#1A1A18' }}>✏️ En blanco</div>

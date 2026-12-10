@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TIPOS_PREGUNTA, guardarCuestionario, publicarCuestionario, cargarCuestionarioCompleto } from '../../hooks/useCuestionarios'
+import { TIPOS_PREGUNTA, guardarCuestionario, publicarCuestionario, cargarCuestionarioCompleto, guardarComoPlantilla } from '../../hooks/useCuestionarios'
 
 const VERDE = '#0F6E56'
 const inputStyle = { width: '100%', height: '38px', border: '1px solid #D3D1C7', borderRadius: '8px', padding: '0 12px', fontSize: '13px', color: '#1A1A18', background: '#FFFFFF', outline: 'none', boxSizing: 'border-box' }
@@ -70,8 +70,9 @@ function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar }) {
 }
 
 // Crear o editar un cuestionario. inicial: { titulo, descripcion, mensaje_final, preguntas } (plantilla) o id para editar
-export default function EditorCuestionario({ id, inicial, onListo, onCancelar }) {
+export default function EditorCuestionario({ id, inicial, plantillaId, onListo, onCancelar, onPlantillaGuardada }) {
   const [form, setForm] = useState(null)
+  const [msgPlantilla, setMsgPlantilla] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
@@ -98,6 +99,15 @@ export default function EditorCuestionario({ id, inicial, onListo, onCancelar })
     return { ...f, preguntas: ps }
   })
   const quitar = (i) => setForm(f => ({ ...f, preguntas: f.preguntas.filter((_, k) => k !== i) }))
+
+  async function guardarPlantilla() {
+    setError(''); setMsgPlantilla(''); setGuardando(true)
+    const r = await guardarComoPlantilla(form, plantillaId)
+    setGuardando(false)
+    if (!r.ok) { setError(r.error); return }
+    setMsgPlantilla('Listo: la próxima vez que elijas "Balance de fin de año", aparece así.')
+    onPlantillaGuardada?.(r.id)
+  }
 
   async function guardar(publicar) {
     setError(''); setGuardando(true)
@@ -169,6 +179,17 @@ export default function EditorCuestionario({ id, inicial, onListo, onCancelar })
         </button>
       </div>
       {!publicado && <div style={{ fontSize: '11px', color: '#B4B2A9', marginTop: '6px' }}>El borrador no lo ve nadie más que la dirección. Al publicar, llega una notificación al coro.</div>}
+
+      <div style={{ marginTop: '22px', paddingTop: '16px', borderTop: '1px solid #E8E6DF' }}>
+        <button onClick={guardarPlantilla} disabled={guardando}
+          style={{ fontSize: '13px', color: '#3D1C6E', background: '#F3EFF8', border: '1px solid #DCD0EE', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer', fontWeight: 500 }}>
+          🎄 Guardar como mi plantilla del Balance
+        </button>
+        <div style={{ fontSize: '11px', color: '#B4B2A9', marginTop: '6px' }}>
+          Guarda estas preguntas y textos como tu Balance de fin de año, para usarlos siempre igual. No publica nada.
+        </div>
+        {msgPlantilla && <div style={{ fontSize: '12px', color: '#0F6E56', marginTop: '8px' }}>✓ {msgPlantilla}</div>}
+      </div>
     </div>
   )
 }

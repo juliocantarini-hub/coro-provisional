@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS public.cuestionarios (
 );
 CREATE INDEX IF NOT EXISTS cuestionarios_coro_idx ON public.cuestionarios (coro_id);
 
+-- La versión propia del Balance de cada coro (queda siempre en borrador: no la ve ningún cantante)
+ALTER TABLE public.cuestionarios ADD COLUMN IF NOT EXISTS es_plantilla boolean NOT NULL DEFAULT false;
+
 CREATE TABLE IF NOT EXISTS public.cuestionario_preguntas (
   id               uuid    PRIMARY KEY DEFAULT gen_random_uuid(),
   cuestionario_id  uuid    NOT NULL REFERENCES public.cuestionarios (id) ON DELETE CASCADE,
