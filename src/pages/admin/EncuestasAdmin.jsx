@@ -240,13 +240,7 @@ export default function EncuestasAdmin() {
   const cambiarPestana = (p) => { setPestana(p); try { sessionStorage.setItem('encuestas_pestana', p) } catch { /* sin almacenamiento */ } }
 
   if (pestana === 'cuestionarios') {
-    return (
-      <div>
-        <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 12px' }}>Encuestas</h2>
-        <Pestanas activa={pestana} onCambio={cambiarPestana} />
-        <CuestionariosAdmin />
-      </div>
-    )
+    return <CuestionariosAdmin pestanas={<Pestanas activa={pestana} onCambio={cambiarPestana} />} />
   }
   return <EncuestasSimples pestanas={<Pestanas activa={pestana} onCambio={cambiarPestana} />} />
 }

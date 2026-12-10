@@ -72,7 +72,7 @@ function Tarjeta({ c, integrantes, onResultados, onEditar, onRecargar }) {
   )
 }
 
-export default function CuestionariosAdmin() {
+export default function CuestionariosAdmin({ pestanas }) {
   const { cuestionarios, integrantes, cargando, falta, recargar } = useCuestionariosAdmin()
   const [pantalla, setPantalla] = useState({ tipo: 'lista' })
   const [elegirInicio, setElegirInicio] = useState(false)
@@ -89,16 +89,24 @@ export default function CuestionariosAdmin() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', gap: '12px', flexWrap: 'wrap' }}>
-        <p style={{ fontSize: '12px', color: '#888780', margin: 0, maxWidth: '420px' }}>
-          Varias preguntas a la vez, con nombre. Cada cantante ve solo sus respuestas; los resultados los ves vos.
-        </p>
+      {/* Misma cabecera que la pestaña Encuestas: título, cantidad y botón; abajo las pestañas */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+        <div>
+          <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 2px' }}>
+            Cuestionarios
+          </h2>
+          <p style={{ fontSize: '12px', color: '#888780', margin: 0 }}>
+            {cargando ? 'Cargando...' : `${cuestionarios.length} cuestionario${cuestionarios.length !== 1 ? 's' : ''}`}
+          </p>
+        </div>
         <button onClick={() => setElegirInicio(v => !v)} disabled={falta}
           style={{ background: VERDE, color: '#FFFFFF', border: 'none', borderRadius: '8px', padding: '8px 16px', fontSize: '13px', cursor: 'pointer', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px', opacity: falta ? 0.5 : 1 }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
           Nuevo cuestionario
         </button>
       </div>
+
+      {pestanas}
 
       {elegirInicio && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '18px' }}>
@@ -125,7 +133,10 @@ export default function CuestionariosAdmin() {
 
       {!cargando && !falta && cuestionarios.length === 0 && !elegirInicio && (
         <div style={{ textAlign: 'center', padding: '32px', color: '#888780', fontSize: '13px' }}>
-          Todavía no hay cuestionarios. Probá con el Balance de fin de año.
+          No hay cuestionarios todavía. Creá el primero.
+          <div style={{ fontSize: '12px', color: '#B4B2A9', marginTop: '6px' }}>
+            Varias preguntas a la vez, con nombre. Cada cantante ve solo sus respuestas; los resultados los ves vos.
+          </div>
         </div>
       )}
 
