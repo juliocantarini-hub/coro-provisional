@@ -169,9 +169,23 @@ export default function Sidebar({ seccionAdmin, toggleAdmin, onNavegar, ancho = 
     }
   }, [recargarAvisos])
   const activos = usePresencia()
-  const { encuestas: encuestasActivas } = useEncuestasActivas()
-  const { pendientes: cuestionariosPendientes } = useCuestionariosPendientes()
+  const { encuestas: encuestasActivas, recargar: recargarEncuestas } = useEncuestasActivas()
+  const { pendientes: cuestionariosPendientes, recargar: recargarCuestionarios } = useCuestionariosPendientes()
   const encuestasPendientes = encuestasActivas.filter(e => !e.yaVote).length + cuestionariosPendientes.length
+
+  // El número de Encuestas (encuestas sin votar + cuestionarios sin enviar) se actualiza igual
+  // que el de avisos: al cambiar de pantalla y cuando la app vuelve a primer plano
+  // (por ejemplo, al tocar la notificación de un cuestionario nuevo).
+  useEffect(() => { recargarEncuestas(); recargarCuestionarios() }, [location.pathname, location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const alVolver = () => { if (document.visibilityState === 'visible') { recargarEncuestas(); recargarCuestionarios() } }
+    document.addEventListener('visibilitychange', alVolver)
+    window.addEventListener('focus', alVolver)
+    return () => {
+      document.removeEventListener('visibilitychange', alVolver)
+      window.removeEventListener('focus', alVolver)
+    }
+  }, [recargarEncuestas, recargarCuestionarios])
   const [mostrarAyuda, setMostrarAyuda] = useState(false)
   const [zoom, setZoom] = useState(getZoom)
   const [padding, setPadding] = useState(() => getPadding(compacto))

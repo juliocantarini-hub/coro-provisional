@@ -128,9 +128,9 @@ export function useCuestionariosCantante() {
 
 // Cantidad de cuestionarios abiertos sin enviar (para el menú y para Inicio)
 export function useCuestionariosPendientes() {
-  const { cuestionarios, cargando } = useCuestionariosCantante()
+  const { cuestionarios, cargando, recargar } = useCuestionariosCantante()
   const pendientes = cuestionarios.filter(c => c.estado === 'abierto' && c.miEstado !== 'enviado')
-  return { pendientes, cargando }
+  return { pendientes, cargando, recargar }
 }
 
 // ─── Un cuestionario con sus preguntas y MI respuesta ───
