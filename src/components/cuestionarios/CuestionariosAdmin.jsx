@@ -122,7 +122,7 @@ export default function CuestionariosAdmin({ pestanas }) {
               <div style={{ fontSize: '12px', color: '#5F5E5A', marginTop: '4px', lineHeight: 1.4 }}>
                 {plantilla
                   ? <>Tu versión · {plantilla.cantidadPreguntas} preguntas. Las podés cambiar antes de publicar.</>
-                  : <>10 preguntas listas: cómo se sintieron, qué disfrutaron, obra favorita, qué mejorar, qué cantar, si siguen… Las podés cambiar.</>}
+                  : <>11 preguntas listas: cómo se sintieron, qué disfrutaron, obra favorita, qué mejorar, qué cantar, si siguen… Las podés cambiar.</>}
               </div>
             </button>
             {plantilla && (
