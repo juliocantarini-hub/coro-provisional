@@ -10,9 +10,6 @@ export default function ListaCuestionariosCantante({ cuestionarios, onAbrir }) {
 
   return (
     <div style={{ marginBottom: '22px' }}>
-      <div style={{ fontSize: '11px', fontWeight: 600, color: '#888780', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
-        Cuestionarios
-      </div>
       {cuestionarios.map(c => {
         const est = c.estado === 'cerrado' && c.miEstado !== 'enviado' ? { txt: 'Cerrado', color: '#888780', bg: '#F1EFE8' } : ESTADO[c.miEstado]
         return (

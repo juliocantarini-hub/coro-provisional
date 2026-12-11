@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useEncuestasCantante, useEncuestaPorId } from '../hooks/useEncuestas'
 import { useCuestionariosCantante } from '../hooks/useCuestionarios'
@@ -22,30 +23,61 @@ function EncuestaCantanteItem({ encuestaId }) {
   )
 }
 
+// Pestañas como en Admin: abre en Encuestas; Cuestionarios muestra cuántos faltan responder
+function Pestanas({ activa, onCambio, pendientes }) {
+  const tab = (on) => ({
+    flex: '0 1 auto', padding: '7px 14px', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '13px',
+    background: on ? '#FFFFFF' : 'transparent', color: on ? '#1A1A18' : '#888780', fontWeight: on ? 600 : 400,
+    boxShadow: on ? '0 1px 2px rgba(0,0,0,0.08)' : 'none', display: 'inline-flex', alignItems: 'center', gap: '6px',
+  })
+  return (
+    <div style={{ display: 'inline-flex', gap: '4px', background: '#F1EFE8', borderRadius: '10px', padding: '4px', marginBottom: '18px' }}>
+      <button style={tab(activa === 'encuestas')} onClick={() => onCambio('encuestas')}>📊 Encuestas</button>
+      <button style={tab(activa === 'cuestionarios')} onClick={() => onCambio('cuestionarios')}>
+        📝 Cuestionarios
+        {pendientes > 0 && (
+          <span style={{ minWidth: '18px', height: '18px', borderRadius: '9px', background: '#D85A30', color: '#FFFFFF', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px' }}>
+            {pendientes}
+          </span>
+        )}
+      </button>
+    </div>
+  )
+}
+
 export default function Encuestas() {
   const { encuestas, cargando: cargandoEncuestas } = useEncuestasCantante()
   const { cuestionarios, cargando: cargandoCuestionarios, recargar: recargarCuestionarios } = useCuestionariosCantante()
-  const cargando = cargandoEncuestas || cargandoCuestionarios
   const [params, setParams] = useSearchParams()
   const cuestionarioId = params.get('cuestionario')
+  const [pestana, setPestana] = useState(() => {
+    try { return sessionStorage.getItem('encuestas_pestana_cantante') || 'encuestas' } catch { return 'encuestas' }
+  })
+  const cambiarPestana = (p) => { setPestana(p); try { sessionStorage.setItem('encuestas_pestana_cantante', p) } catch { /* sin almacenamiento */ } }
 
   if (cuestionarioId) {
-    return <ResponderCuestionario cuestionarioId={cuestionarioId} onVolver={() => { setParams({}); recargarCuestionarios() }} />
+    return <ResponderCuestionario cuestionarioId={cuestionarioId}
+      onVolver={() => { cambiarPestana('cuestionarios'); setParams({}); recargarCuestionarios() }} />
   }
+
+  const enCuestionarios = pestana === 'cuestionarios'
+  const cargando = enCuestionarios ? cargandoCuestionarios : cargandoEncuestas
+  const lista = enCuestionarios ? cuestionarios : encuestas
+  const pendientes = cuestionarios.filter(c => c.estado === 'abierto' && c.miEstado !== 'enviado').length
+  const nombre = enCuestionarios ? 'cuestionario' : 'encuesta'
 
   return (
     <div>
       <div style={{ marginBottom: '20px' }}>
         <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 2px' }}>
-          Encuestas
+          {enCuestionarios ? 'Cuestionarios' : 'Encuestas'}
         </h2>
         <p style={{ fontSize: '12px', color: '#888780', margin: 0 }}>
-          {cargando ? 'Cargando...' : [
-            cuestionarios.length ? `${cuestionarios.length} cuestionario${cuestionarios.length !== 1 ? 's' : ''}` : null,
-            `${encuestas.length} encuesta${encuestas.length !== 1 ? 's' : ''}`,
-          ].filter(Boolean).join(' · ')}
+          {cargando ? 'Cargando...' : `${lista.length} ${nombre}${lista.length !== 1 ? 's' : ''}`}
         </p>
       </div>
+
+      <Pestanas activa={pestana} onCambio={cambiarPestana} pendientes={pendientes} />
 
       {cargando && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -54,21 +86,17 @@ export default function Encuestas() {
         </div>
       )}
 
-      {!cargando && <ListaCuestionariosCantante cuestionarios={cuestionarios} onAbrir={id => { setParams({ cuestionario: id }); window.scrollTo(0, 0) }} />}
-
-      {!cargando && encuestas.length > 0 && (
-        <div style={{ fontSize: '11px', fontWeight: 600, color: '#888780', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
-          Encuestas
-        </div>
-      )}
-
-      {!cargando && encuestas.length === 0 && cuestionarios.length === 0 && (
+      {!cargando && lista.length === 0 && (
         <div style={{ textAlign: 'center', padding: '32px', color: '#888780', fontSize: '13px' }}>
-          Todavía no hay encuestas.
+          {enCuestionarios ? 'Todavía no hay cuestionarios.' : 'Todavía no hay encuestas.'}
         </div>
       )}
 
-      {!cargando && encuestas.map(e => (
+      {!cargando && enCuestionarios && (
+        <ListaCuestionariosCantante cuestionarios={cuestionarios} onAbrir={id => { setParams({ cuestionario: id }); window.scrollTo(0, 0) }} />
+      )}
+
+      {!cargando && !enCuestionarios && encuestas.map(e => (
         <EncuestaCantanteItem key={e.id} encuestaId={e.id} />
       ))}
     </div>
