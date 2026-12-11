@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useResultadosCuestionario, tieneRespuesta, tipoLabel, descargarCSV, palabrasEscala } from '../../hooks/useCuestionarios'
+import { imprimirCuestionario } from '../../lib/pdfCuestionario'
 
 const VERDE = '#0F6E56'
 const CUERDAS = ['soprano', 'mezzo', 'contralto', 'tenor', 'baritono', 'bajo']
@@ -211,6 +212,9 @@ export default function ResultadosCuestionario({ id, onVolver }) {
   const { datos, cargando } = useResultadosCuestionario(id)
   const [vista, setVista] = useState('pregunta')
   const [verFaltan, setVerFaltan] = useState(false)
+  const [verImprimir, setVerImprimir] = useState(false)
+  const [conNombres, setConNombres] = useState(true)
+  const [avisoImprimir, setAvisoImprimir] = useState('')
 
   if (cargando) return <div style={{ padding: '32px', textAlign: 'center', color: '#888780', fontSize: '13px' }}>Cargando…</div>
   if (!datos) return <div style={{ padding: '32px', textAlign: 'center', color: '#888780', fontSize: '13px' }}>No se encontró el cuestionario.</div>
@@ -239,11 +243,41 @@ export default function ResultadosCuestionario({ id, onVolver }) {
             {cuestionario.estado === 'abierto' ? 'Abierto' : cuestionario.estado === 'cerrado' ? 'Cerrado' : 'Borrador'} · {preguntas.length} preguntas
           </div>
         </div>
-        <button onClick={() => descargarCSV(datos)} disabled={!respuestas.length}
-          style={{ fontSize: '12px', color: VERDE, background: '#E1F5EE', border: 'none', borderRadius: '8px', padding: '8px 12px', cursor: respuestas.length ? 'pointer' : 'default', fontWeight: 500, opacity: respuestas.length ? 1 : 0.5 }}>
-          ↓ Descargar (Excel / CSV)
-        </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button onClick={() => setVerImprimir(v => !v)}
+            style={{ fontSize: '12px', color: '#3D1C6E', background: '#F3EFF8', border: 'none', borderRadius: '8px', padding: '8px 12px', cursor: 'pointer', fontWeight: 500 }}>
+            🖨 Imprimir / PDF
+          </button>
+          <button onClick={() => descargarCSV(datos)} disabled={!respuestas.length}
+            style={{ fontSize: '12px', color: VERDE, background: '#E1F5EE', border: 'none', borderRadius: '8px', padding: '8px 12px', cursor: respuestas.length ? 'pointer' : 'default', fontWeight: 500, opacity: respuestas.length ? 1 : 0.5 }}>
+            ↓ Descargar (Excel / CSV)
+          </button>
+        </div>
       </div>
+
+      {verImprimir && (
+        <div style={{ background: '#FFFFFF', border: '1px solid #DCD0EE', borderRadius: '12px', padding: '14px 16px', marginBottom: '14px' }}>
+          <div style={{ fontSize: '13px', fontWeight: 600, color: '#1A1A18', marginBottom: '4px' }}>¿Qué querés imprimir?</div>
+          <div style={{ fontSize: '11px', color: '#888780', marginBottom: '10px' }}>Se abre la ventana de impresión: ahí podés elegir la impresora o "Guardar como PDF".</div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {[['pregunta', 'Resumen por pregunta'], ['persona', 'Respuestas de cada uno'], ['todo', 'Todo']].map(([que, label]) => (
+              <button key={que}
+                onClick={() => {
+                  const ok = imprimirCuestionario(datos, { que, conNombres, nombreCoro: import.meta.env.VITE_CORO_NOMBRE || '' })
+                  setAvisoImprimir(ok ? '' : 'El navegador bloqueó la ventana nueva. Permití las ventanas emergentes para esta página y probá de nuevo.')
+                }}
+                style={{ fontSize: '12px', color: '#FFFFFF', background: '#5B3B8C', border: 'none', borderRadius: '8px', padding: '7px 12px', cursor: 'pointer', fontWeight: 500 }}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#5F5E5A', marginTop: '10px', cursor: 'pointer', width: 'fit-content' }}>
+            <input type="checkbox" checked={conNombres} onChange={e => setConNombres(e.target.checked)} />
+            En el resumen, mostrar quién eligió cada opción
+          </label>
+          {avisoImprimir && <div style={{ fontSize: '12px', color: '#A32D2D', marginTop: '8px' }}>{avisoImprimir}</div>}
+        </div>
+      )}
 
       {/* Avance */}
       <div style={{ background: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '12px', padding: '14px 16px', marginBottom: '14px' }}>
