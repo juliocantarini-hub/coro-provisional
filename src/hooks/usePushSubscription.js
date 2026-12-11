@@ -17,6 +17,27 @@ function urlBase64ToUint8Array(base64String) {
 // automático). Si el usuario ya bloqueó el permiso antes, el navegador
 // resuelve requestPermission() como 'denied' sin mostrar nada — eso no se
 // puede reabrir por código, solo a mano desde la configuración del navegador.
+// Al cerrar sesión: este dispositivo deja de recibir las notificaciones de quien salía.
+// Sin esto, si en el mismo celular o compu entra otra persona, el dispositivo queda
+// anotado a nombre de las dos y le llegan los avisos personales de ambas.
+// Cuando entra la persona siguiente, la app lo vuelve a anotar a su nombre.
+export async function olvidarDispositivoPush(userId) {
+  try {
+    if (!userId) return
+    let endpoint = null
+    try { endpoint = localStorage.getItem('corum_push_endpoint') } catch { /* sin almacenamiento */ }
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration()
+      const sub = await reg?.pushManager?.getSubscription()
+      if (sub?.endpoint) endpoint = sub.endpoint
+    }
+    if (!endpoint) return
+    await supabase.from('push_suscripciones').delete().eq('perfil_id', userId).eq('endpoint', endpoint)
+  } catch (err) {
+    console.error('No se pudo desvincular el dispositivo de las notificaciones:', err)
+  }
+}
+
 export async function suscribirPush(user) {
   if (!user) return { ok: false, motivo: 'sin_usuario' }
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {

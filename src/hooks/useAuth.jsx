@@ -1,5 +1,6 @@
 import { useState, useEffect, createContext, useContext } from 'react'
 import { supabase } from '../lib/supabase'
+import { olvidarDispositivoPush } from './usePushSubscription'
 import { getCoroActual } from '../lib/coro'
 
 const AuthContext = createContext(null)
@@ -176,6 +177,7 @@ function useAuthLogic() {
   }
 
   async function cerrarSesion() {
+    await olvidarDispositivoPush(usuario?.id)   // antes de salir, mientras hay sesión
     await supabase.auth.signOut()
     setPerfil(null)
     setUsuario(null)
