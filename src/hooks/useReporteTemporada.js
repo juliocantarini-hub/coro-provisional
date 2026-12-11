@@ -85,6 +85,17 @@ export async function listarReportesCoro(temporada) {
   return { ok: true, data: data || [] }
 }
 
+// Borra todos los reportes de esa temporada en este coro (borradores, publicados y excluidos).
+// Los datos del coro (asistencia, estudio, práctica) no se tocan: con "Generar borradores" se arman de nuevo.
+export async function reiniciarTemporada(temporada) {
+  const coro = await getCoroActual()
+  if (!coro) return { ok: false, error: 'No se encontró el coro' }
+  const { data, error } = await supabase.from('reportes_temporada').delete()
+    .eq('coro_id', coro.id).eq('temporada', temporada).select('id')
+  if (error) return { ok: false, error: error.message }
+  return { ok: true, cantidad: data?.length || 0 }
+}
+
 export async function generarReportes(temporada, desde, hasta, perfilId = null) {
   const coro = await getCoroActual()
   if (!coro) return { ok: false, error: 'No se encontró el coro' }

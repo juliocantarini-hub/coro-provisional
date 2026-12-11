@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ResumenTemporada from '../../components/temporada/ResumenTemporada'
 import {
-  listarReportesCoro, generarReportes, actualizarReporte, enviarPushTemporada, resumenCoro, cargarReporte,
+  listarReportesCoro, generarReportes, reiniciarTemporada, actualizarReporte, enviarPushTemporada, resumenCoro, cargarReporte,
 } from '../../hooks/useReporteTemporada'
 import { imprimirResumen, SECCIONES_IMPRESION } from '../../lib/pdfTemporada'
 import { ETIQUETAS_SECCION } from '../../lib/actividad'
@@ -157,6 +157,8 @@ export default function TemporadaAdmin() {
           <div style={{ display: 'grid', gap: '8px' }}>
             {ordenados.map(r => <FilaReporte key={r.id} reporte={r} onAbrir={() => setAbiertoId(r.id)} />)}
           </div>
+          <ReiniciarTemporada temporada={temporada} cuenta={cuenta} total={reportes.length}
+            onListo={() => { setAbiertoId(null); cargar(temporada) }} />
         </>
       )}
 
@@ -177,6 +179,55 @@ export default function TemporadaAdmin() {
           posicion={`${indice + 1} de ${ordenados.length}`}
         />
       )}
+    </div>
+  )
+}
+
+// ─── Reiniciar la temporada (borra todos sus reportes, con confirmación) ────
+function ReiniciarTemporada({ temporada, cuenta, total, onListo }) {
+  const [abierto, setAbierto] = useState(false)
+  const [borrando, setBorrando] = useState(false)
+  const [error, setError] = useState('')
+
+  async function reiniciar() {
+    setBorrando(true); setError('')
+    const r = await reiniciarTemporada(temporada)
+    setBorrando(false)
+    if (!r.ok) { setError('No se pudo reiniciar. (' + r.error + ')'); return }
+    setAbierto(false)
+    onListo()
+  }
+
+  if (!abierto) {
+    return (
+      <div style={{ marginTop: '22px', textAlign: 'center' }}>
+        <button onClick={() => setAbierto(true)}
+          style={{ fontSize: '12px', color: '#A32D2D', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+          Reiniciar temporada {temporada}
+        </button>
+      </div>
+    )
+  }
+  return (
+    <div style={{ marginTop: '22px', background: '#FCEBEB', border: '1px solid #F0C5B4', borderRadius: '12px', padding: '14px 16px' }}>
+      <div style={{ fontSize: '14px', fontWeight: 600, color: '#501313', marginBottom: '6px' }}>¿Reiniciar la temporada {temporada}?</div>
+      <div style={{ fontSize: '12px', color: '#5F5E5A', lineHeight: 1.55 }}>
+        Se borran los {total} reportes de esta temporada
+        {cuenta.publicado > 0 && <> (incluidos los <b>{cuenta.publicado} publicados</b>: los cantantes dejan de verlos)</>}, junto con los textos que les hayas escrito.
+        La asistencia, el estudio y la práctica del coro no se tocan.
+        Después tocá <b>Generar borradores</b> para armarlos de nuevo.
+      </div>
+      {error && <div style={{ fontSize: '12px', color: '#A32D2D', marginTop: '8px' }}>{error}</div>}
+      <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+        <button onClick={reiniciar} disabled={borrando}
+          style={{ fontSize: '13px', color: '#FFFFFF', background: '#A32D2D', border: 'none', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer', fontWeight: 500 }}>
+          {borrando ? 'Borrando…' : 'Sí, reiniciar'}
+        </button>
+        <button onClick={() => { setAbierto(false); setError('') }} disabled={borrando}
+          style={{ fontSize: '13px', color: '#5F5E5A', background: '#FFFFFF', border: '1px solid #D3D1C7', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer' }}>
+          Cancelar
+        </button>
+      </div>
     </div>
   )
 }
