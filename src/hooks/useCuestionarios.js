@@ -38,7 +38,7 @@ export function plantillaBalance(anio = new Date().getFullYear()) {
   return {
     titulo: `Balance ${anio}`,
     descripcion: 'Hola! Quiero saber cómo te sentiste este año en el coro. Tus respuestas me ayudan a preparar el que viene. ¡Gracias por tomarte este ratito!',
-    mensaje_final: '¡Gracias por responder! Voy a leer todo con mucha atención.',
+    mensaje_final: '¡Gracias por responder! Voy a considerar cada respuesta. Abrazo! 🫂🎶',
     preguntas: [
       { tipo: 'escala',   texto: '¿Cómo te sentiste en el coro este año?', obligatoria: true, opciones: ['Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien'] },
       { tipo: 'texto',    texto: '¿Qué fue lo que más disfrutaste este año?' },
@@ -50,7 +50,6 @@ export function plantillaBalance(anio = new Date().getFullYear()) {
       { tipo: 'texto',    texto: '¿Qué te gustaría cantar el año que viene?', ayuda: 'Obras, autores, estilos…' },
       { tipo: 'texto',    texto: '¿Qué obras de repertorios anteriores te gustaría volver a cantar?' },
       { tipo: 'escala',   texto: '¿Cuánto te ayudó la app para estudiar y estar al tanto?' },
-      { tipo: 'opcion',   texto: '¿Seguís en el coro el año que viene?', opciones: ['Sí', 'Todavía no sé', 'No'], obligatoria: true },
       { tipo: 'texto',    texto: '¿Algo más que quieras contarnos?' },
     ],
   }

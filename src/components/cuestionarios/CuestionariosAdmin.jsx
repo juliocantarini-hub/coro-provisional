@@ -16,6 +16,7 @@ const link = (color = VERDE) => ({ fontSize: '12px', color, background: 'none', 
 
 function Tarjeta({ c, integrantes, onResultados, onEditar, onRecargar }) {
   const [confirmar, setConfirmar] = useState(false)
+  const [confirmarEnvio, setConfirmarEnvio] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const est = ESTADOS[c.estado]
 
@@ -46,11 +47,20 @@ function Tarjeta({ c, integrantes, onResultados, onEditar, onRecargar }) {
             Ver respuestas
           </button>
         )}
-        {c.estado === 'borrador' && (
-          <button onClick={() => hacer(() => publicarCuestionario(c))} disabled={ocupado}
+        {c.estado === 'borrador' && !confirmarEnvio && (
+          <button onClick={() => setConfirmarEnvio(true)} disabled={ocupado || !c.cantidadPreguntas}
             style={{ fontSize: '12px', color: '#FFFFFF', background: VERDE, border: 'none', borderRadius: '7px', padding: '6px 12px', cursor: 'pointer', fontWeight: 500 }}>
-            Publicar y avisar
+            📨 Enviar ahora
           </button>
+        )}
+        {c.estado === 'borrador' && confirmarEnvio && (
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', flexWrap: 'wrap', background: '#E1F5EE', borderRadius: '8px', padding: '5px 8px' }}>
+            <span style={{ color: '#04342C' }}>¿Enviarlo al coro? Les llega una notificación.</span>
+            <button onClick={() => { setConfirmarEnvio(false); hacer(() => publicarCuestionario(c)) }}
+              style={{ color: '#FFFFFF', background: VERDE, border: 'none', borderRadius: '5px', padding: '3px 9px', cursor: 'pointer', fontWeight: 500 }}>Sí, enviar</button>
+            <button onClick={() => setConfirmarEnvio(false)}
+              style={{ color: '#5F5E5A', background: '#FFFFFF', border: '1px solid #D3D1C7', borderRadius: '5px', padding: '3px 9px', cursor: 'pointer' }}>Todavía no</button>
+          </span>
         )}
         <button onClick={onEditar} style={link('#5F5E5A')}>Editar</button>
         {c.estado === 'abierto' && <button onClick={() => hacer(() => cambiarEstadoCuestionario(c.id, 'cerrado'))} style={link('#5F5E5A')}>Cerrar</button>}
@@ -122,7 +132,7 @@ export default function CuestionariosAdmin({ pestanas }) {
               <div style={{ fontSize: '12px', color: '#5F5E5A', marginTop: '4px', lineHeight: 1.4 }}>
                 {plantilla
                   ? <>Tu versión · {plantilla.cantidadPreguntas} preguntas. Las podés cambiar antes de publicar.</>
-                  : <>11 preguntas listas: cómo se sintieron, qué disfrutaron, obra favorita, qué mejorar, qué cantar, si siguen… Las podés cambiar.</>}
+                  : <>10 preguntas listas: cómo se sintieron, qué disfrutaron, obra favorita, qué mejorar, qué cantar… Las podés cambiar.</>}
               </div>
             </button>
             {plantilla && (

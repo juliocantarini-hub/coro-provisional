@@ -197,19 +197,12 @@ export default function EditorCuestionario({ id, inicial, plantillaId, onListo, 
       {error && <div style={{ background: '#FCEBEB', border: '1px solid #E24B4A', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', color: '#501313', marginBottom: '12px' }}>{error}</div>}
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        {!publicado && (
-          <button onClick={() => guardar(true)} disabled={guardando}
-            style={{ flex: '1 1 200px', height: '42px', borderRadius: '8px', border: 'none', background: guardando ? '#9FE1CB' : VERDE, color: '#FFFFFF', fontSize: '14px', fontWeight: 500, cursor: 'pointer' }}>
-            {guardando ? 'Guardando…' : 'Publicar y avisar al coro'}
-          </button>
-        )}
         <button onClick={() => guardar(false)} disabled={guardando}
-          style={{ flex: publicado ? '1 1 200px' : '0 1 auto', height: '42px', borderRadius: '8px', padding: '0 16px', cursor: 'pointer', fontSize: '13px',
-            border: publicado ? 'none' : '1px solid #D3D1C7', background: publicado ? VERDE : '#FFFFFF', color: publicado ? '#FFFFFF' : '#5F5E5A', fontWeight: publicado ? 500 : 400 }}>
-          {publicado ? (guardando ? 'Guardando…' : 'Guardar cambios') : 'Guardar borrador'}
+          style={{ flex: '1 1 200px', height: '42px', borderRadius: '8px', border: 'none', background: guardando ? '#9FE1CB' : VERDE, color: '#FFFFFF', fontSize: '14px', fontWeight: 500, cursor: 'pointer' }}>
+          {guardando ? 'Guardando…' : publicado ? 'Guardar cambios' : 'Guardar'}
         </button>
       </div>
-      {!publicado && <div style={{ fontSize: '11px', color: '#B4B2A9', marginTop: '6px' }}>El borrador no lo ve nadie más que la dirección. Al publicar, llega una notificación al coro.</div>}
+      {!publicado && <div style={{ fontSize: '11px', color: '#B4B2A9', marginTop: '6px' }}>Se guarda sin enviar: nadie más lo ve. Cuando quieras, tocá "📨 Enviar ahora" en la lista de cuestionarios y le llega al coro con una notificación.</div>}
 
       <div style={{ marginTop: '22px', paddingTop: '16px', borderTop: '1px solid #E8E6DF' }}>
         <button onClick={guardarPlantilla} disabled={guardando}
