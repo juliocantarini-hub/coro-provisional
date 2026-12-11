@@ -154,6 +154,9 @@ export default function TemporadaAdmin() {
             <Chip {...ESTADOS.publicado} label={`${cuenta.publicado} publicados · ${cuenta.vistos} vistos`} />
             {cuenta.excluido > 0 && <Chip {...ESTADOS.excluido} label={`${cuenta.excluido} excluidos`} />}
           </div>
+          {cuenta.borrador > 0 && (
+            <PublicarTodos borradores={reportes.filter(r => r.estado === 'borrador')} onListo={() => cargar(temporada)} />
+          )}
           <div style={{ display: 'grid', gap: '8px' }}>
             {ordenados.map(r => <FilaReporte key={r.id} reporte={r} onAbrir={() => setAbiertoId(r.id)} />)}
           </div>
@@ -179,6 +182,63 @@ export default function TemporadaAdmin() {
           posicion={`${indice + 1} de ${ordenados.length}`}
         />
       )}
+    </div>
+  )
+}
+
+// ─── Publicar todos los borradores de una vez (con confirmación) ────────────
+function PublicarTodos({ borradores, onListo }) {
+  const [abierto, setAbierto] = useState(false)
+  const [conPush, setConPush] = useState(true)
+  const [progreso, setProgreso] = useState(null)   // { hechos, total }
+  const [error, setError] = useState('')
+  const n = borradores.length
+
+  async function publicarTodos() {
+    setError(''); setProgreso({ hechos: 0, total: n })
+    let fallaron = 0
+    for (let i = 0; i < n; i++) {
+      const r = await actualizarReporte(borradores[i].id, { estado: 'publicado', publicado_en: new Date().toISOString() })
+      if (r.ok) { if (conPush) await enviarPushTemporada(r.data) } else fallaron++
+      setProgreso({ hechos: i + 1, total: n })
+    }
+    setProgreso(null)
+    if (fallaron) setError(`No se pudieron publicar ${fallaron} de ${n}. Probá de nuevo.`)
+    else setAbierto(false)
+    onListo()
+  }
+
+  if (!abierto) {
+    return (
+      <button onClick={() => setAbierto(true)}
+        style={{ width: '100%', marginBottom: '12px', fontSize: '14px', fontWeight: 500, color: '#FFFFFF', background: '#0F6E56', border: 'none', borderRadius: '10px', padding: '11px 14px', cursor: 'pointer' }}>
+        📨 Publicar {n === 1 ? 'el borrador' : `los ${n} borradores`}
+      </button>
+    )
+  }
+  return (
+    <div style={{ marginBottom: '12px', background: '#E1F5EE', border: '1px solid #9FE1CB', borderRadius: '12px', padding: '14px 16px' }}>
+      <div style={{ fontSize: '14px', fontWeight: 600, color: '#04342C', marginBottom: '4px' }}>
+        ¿Publicar {n === 1 ? 'el reporte' : `los ${n} reportes`} en borrador?
+      </div>
+      <div style={{ fontSize: '12px', color: '#04342C', lineHeight: 1.5 }}>
+        Cada cantante va a ver el suyo. Los excluidos y los ya publicados no se tocan.
+      </div>
+      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#04342C', marginTop: '10px', cursor: 'pointer', width: 'fit-content' }}>
+        <input type="checkbox" checked={conPush} onChange={e => setConPush(e.target.checked)} disabled={!!progreso} />
+        Avisarle a cada uno con una notificación push
+      </label>
+      {error && <div style={{ fontSize: '12px', color: '#A32D2D', marginTop: '8px' }}>{error}</div>}
+      <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+        <button onClick={publicarTodos} disabled={!!progreso}
+          style={{ fontSize: '13px', color: '#FFFFFF', background: '#0F6E56', border: 'none', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer', fontWeight: 500 }}>
+          {progreso ? `Publicando ${progreso.hechos} de ${progreso.total}…` : 'Sí, publicar'}
+        </button>
+        <button onClick={() => { setAbierto(false); setError('') }} disabled={!!progreso}
+          style={{ fontSize: '13px', color: '#5F5E5A', background: '#FFFFFF', border: '1px solid #D3D1C7', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer' }}>
+          Cancelar
+        </button>
+      </div>
     </div>
   )
 }
@@ -392,6 +452,12 @@ function Revision({ reporte, desde, hasta, onCambio, onCerrar, onAnterior, onSig
             {ok && <div style={{ ...alerta, background: '#E1F5EE', borderColor: '#1D9E75', color: '#04342C' }}>{ok}</div>}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {reporte.estado === 'excluido' && (
+                <div style={{ ...alerta, background: '#F1EFE8', borderColor: '#D3D1C7', color: '#5F5E5A' }}>
+                  Este reporte está <b>excluido</b>: no se publica ni entra en "Publicar todos".
+                  Los directores y admins quedan excluidos de entrada. Tocá <b>Incluir de nuevo</b> para poder publicarlo.
+                </div>
+              )}
               {reporte.estado === 'borrador' && (
                 <>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#5F5E5A' }}>
