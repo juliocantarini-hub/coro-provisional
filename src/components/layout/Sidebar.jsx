@@ -17,7 +17,7 @@ const NAV_CANTANTE = [
     { ruta: '/entrenamiento', label: 'Entrenamiento', icono: 'entrenamiento' },
     { ruta: '/calendario', label: 'Calendario',     icono: 'calendario' },
     { ruta: '/avisos',     label: 'Avisos',         icono: 'campana', badge: true },
-    { ruta: '/encuestas',  label: 'Encuestas',      icono: 'encuestas', badgeEncuestas: true },
+    { ruta: '/encuestas',  label: 'Encuestas y cuestionarios', icono: 'encuestas', badgeEncuestas: true },
     { ruta: '/blog',       label: 'Textos',         icono: 'blog' },
   ] },
   { titulo: 'Yo', items: [
@@ -35,7 +35,7 @@ const NAV_ADMIN = [
     { ruta: '/admin/obras',        label: 'Obras',      icono: 'musica' },
     { ruta: '/admin/eventos',      label: 'Eventos',    icono: 'calendario' },
     { ruta: '/admin/avisos',       label: 'Avisos',     icono: 'campana' },
-    { ruta: '/admin/encuestas',    label: 'Encuestas',  icono: 'encuestas' },
+    { ruta: '/admin/encuestas',    label: 'Encuestas y cuestionarios', icono: 'encuestas' },
     { ruta: '/admin/blog',         label: 'Textos',     icono: 'blog' },
   ] },
   { titulo: 'Seguimiento', items: [
