@@ -143,8 +143,12 @@ export default function EstadisticaAdmin() {
 
   return (
     <div>
-      {/* Acceso al reporte de fin de temporada (arriba a la derecha, sobre el título) */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '0 0 12px' }}>
+      {/* Accesos: notificaciones enviadas y reporte de fin de temporada (arriba a la derecha) */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '8px', margin: '0 0 12px' }}>
+        <button onClick={() => navigate('/admin/notificaciones')}
+          style={{ height: movil ? '40px' : 'auto', padding: movil ? '0 14px' : '7px 14px', fontSize: '13px', borderRadius: '10px', border: '1px solid #D3D1C7', background: '#FFFFFF', cursor: 'pointer', color: '#5F5E5A', fontWeight: '600' }}>
+          🔔 Notificaciones enviadas →
+        </button>
         <button onClick={() => navigate('/admin/temporada')}
           style={{ height: movil ? '40px' : 'auto', padding: movil ? '0 14px' : '7px 14px', fontSize: '13px', borderRadius: '10px', border: '1px solid #9FE1CB', background: '#E1F5EE', cursor: 'pointer', color: '#0F6E56', fontWeight: '600' }}>
           Reporte de fin de temporada →

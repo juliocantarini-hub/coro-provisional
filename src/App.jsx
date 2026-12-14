@@ -44,6 +44,7 @@ import RitmoDictadoAdmin from './pages/admin/RitmoDictadoAdmin'
 import AuditivaAdmin from './pages/admin/AuditivaAdmin'
 import PartiturasAdmin from './pages/admin/PartiturasAdmin'
 import EstadisticaAdmin from './pages/admin/EstadisticaAdmin'
+import HistorialNotificaciones from './pages/admin/HistorialNotificaciones'
 import PagosAdmin from './pages/admin/PagosAdmin'
 import CrearCantante from './pages/admin/CrearCantante'
 import TemporadaAdmin from './pages/admin/TemporadaAdmin'
@@ -118,6 +119,7 @@ export default function App() {
             <Route path="/admin/auditiva" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><AuditivaAdmin /></ConLayout></RutaProtegida>} />
             <Route path="/admin/temporada" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><TemporadaAdmin /></ConLayout></RutaProtegida>} />
             <Route path="/admin/estadistica" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><EstadisticaAdmin /></ConLayout></RutaProtegida>} />
+            <Route path="/admin/notificaciones" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><HistorialNotificaciones /></ConLayout></RutaProtegida>} />
 
 
             <Route path="*" element={<Navigate to="/" replace />} />

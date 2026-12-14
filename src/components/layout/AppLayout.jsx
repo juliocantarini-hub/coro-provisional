@@ -42,6 +42,19 @@ export default function AppLayout({ children }) {
   const { avisos, noLeidos, recargar: recargarAvisos } = useAvisos()
   const [sacudir, setSacudir] = useState(false)
 
+  // Notificación tocada: la URL trae ?notif=<envío>. Se anota que la abrió y se limpia la URL.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const envio = params.get('notif')
+    if (!envio) return
+    if (/^[0-9a-f-]{36}$/i.test(envio)) {
+      supabase.rpc('marcar_notificacion_abierta', { p_envio: envio }).then(() => {}, () => {})
+    }
+    params.delete('notif')
+    const resto = params.toString()
+    navigate(location.pathname + (resto ? '?' + resto : '') + location.hash, { replace: true })
+  }, [location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Aviso nuevo sin leer: suena un "tin" y la campanita se sacude.
   // Una sola vez por aviso (se recuerda el último que ya alertó, en este navegador).
   useEffect(() => { prepararTin() }, [])
