@@ -92,7 +92,8 @@ Deno.serve(async (req) => {
         p.dispositivos++
         porPersona.set(s.perfil_id, p)
         try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload)
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload,
+            { urgency: 'high', TTL: 60 * 60 * 24 })   // high: Android la entrega enseguida aunque el celu esté en reposo
           p.enviadas++
         } catch (err: any) {
           if (err.statusCode === 410 || err.statusCode === 404) {
