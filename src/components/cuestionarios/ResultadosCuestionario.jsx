@@ -240,7 +240,7 @@ export default function ResultadosCuestionario({ id, onVolver }) {
         <div>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 2px' }}>{cuestionario.titulo}</h2>
           <div style={{ fontSize: '12px', color: '#888780' }}>
-            {cuestionario.estado === 'abierto' ? 'Abierto' : cuestionario.estado === 'cerrado' ? 'Cerrado' : 'Borrador'} · {preguntas.length} preguntas
+            {cuestionario.estado === 'abierto' ? 'Abierto' : cuestionario.estado === 'cerrado' ? 'Cerrado' : cuestionario.estado === 'prueba' ? 'En prueba (respuestas de prueba)' : 'Borrador'} · {preguntas.length} preguntas
           </div>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

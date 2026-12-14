@@ -11,7 +11,8 @@ export default function ListaCuestionariosCantante({ cuestionarios, onAbrir }) {
   return (
     <div style={{ marginBottom: '22px' }}>
       {cuestionarios.map(c => {
-        const est = c.estado === 'cerrado' && c.miEstado !== 'enviado' ? { txt: 'Cerrado', color: '#888780', bg: '#F1EFE8' } : ESTADO[c.miEstado]
+        const est = c.estado === 'prueba' ? { txt: '🧪 Prueba · solo vos', color: '#6B4A00', bg: '#FFF3D6' }
+          : c.estado === 'cerrado' && c.miEstado !== 'enviado' ? { txt: 'Cerrado', color: '#888780', bg: '#F1EFE8' } : ESTADO[c.miEstado]
         return (
           <button key={c.id} onClick={() => onAbrir(c.id)}
             style={{

@@ -9,6 +9,7 @@ import ResultadosCuestionario from './ResultadosCuestionario'
 const VERDE = '#0F6E56'
 const ESTADOS = {
   borrador: { txt: 'Borrador', color: '#5F5E5A', bg: '#F1EFE8' },
+  prueba:   { txt: '🧪 En prueba', color: '#6B4A00', bg: '#FFF3D6' },
   abierto:  { txt: 'Abierto',  color: '#0F6E56', bg: '#E1F5EE' },
   cerrado:  { txt: 'Cerrado',  color: '#712B13', bg: '#FAECE7' },
 }
@@ -40,6 +41,12 @@ function Tarjeta({ c, integrantes, onResultados, onEditar, onRecargar }) {
         <span style={{ fontSize: '11px', fontWeight: 600, color: est.color, background: est.bg, padding: '3px 9px', borderRadius: '12px', whiteSpace: 'nowrap' }}>{est.txt}</span>
       </div>
 
+      {c.estado === 'prueba' && (
+        <div style={{ fontSize: '12px', color: '#6B4A00', background: '#FFF8E6', borderRadius: '8px', padding: '8px 10px', marginTop: '10px', lineHeight: 1.45 }}>
+          Lo ves solo vos (y los admins) en la vista <b>Cantante → Encuestas &amp; Q → Cuestionarios</b>. Respondelo para ver cómo queda; el coro no lo ve ni recibe aviso.
+        </div>
+      )}
+
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginTop: '12px' }}>
         {c.estado !== 'borrador' && (
           <button onClick={onResultados}
@@ -48,14 +55,21 @@ function Tarjeta({ c, integrantes, onResultados, onEditar, onRecargar }) {
           </button>
         )}
         {c.estado === 'borrador' && !confirmarEnvio && (
+          <button onClick={() => hacer(() => cambiarEstadoCuestionario(c.id, 'prueba'))} disabled={ocupado || !c.cantidadPreguntas}
+            title="Aparece en tu vista Cantante para responderlo y ver cómo queda. El coro no lo ve."
+            style={{ fontSize: '12px', color: '#6B4A00', background: '#FFF3D6', border: '1px solid #F2D48A', borderRadius: '7px', padding: '6px 12px', cursor: 'pointer', fontWeight: 500 }}>
+            🧪 Probar en mi perfil
+          </button>
+        )}
+        {['borrador', 'prueba'].includes(c.estado) && !confirmarEnvio && (
           <button onClick={() => setConfirmarEnvio(true)} disabled={ocupado || !c.cantidadPreguntas}
             style={{ fontSize: '12px', color: '#FFFFFF', background: VERDE, border: 'none', borderRadius: '7px', padding: '6px 12px', cursor: 'pointer', fontWeight: 500 }}>
             📨 Enviar ahora
           </button>
         )}
-        {c.estado === 'borrador' && confirmarEnvio && (
+        {['borrador', 'prueba'].includes(c.estado) && confirmarEnvio && (
           <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', flexWrap: 'wrap', background: '#E1F5EE', borderRadius: '8px', padding: '5px 8px' }}>
-            <span style={{ color: '#04342C' }}>¿Enviarlo al coro? Les llega una notificación.</span>
+            <span style={{ color: '#04342C' }}>¿Enviarlo al coro? Les llega una notificación.{c.estado === 'prueba' ? ' Tus respuestas de prueba se borran.' : ''}</span>
             <button onClick={() => { setConfirmarEnvio(false); hacer(() => publicarCuestionario(c)) }}
               style={{ color: '#FFFFFF', background: VERDE, border: 'none', borderRadius: '5px', padding: '3px 9px', cursor: 'pointer', fontWeight: 500 }}>Sí, enviar</button>
             <button onClick={() => setConfirmarEnvio(false)}
@@ -63,6 +77,7 @@ function Tarjeta({ c, integrantes, onResultados, onEditar, onRecargar }) {
           </span>
         )}
         <button onClick={onEditar} style={link('#5F5E5A')}>Editar</button>
+        {c.estado === 'prueba' && <button onClick={() => hacer(() => cambiarEstadoCuestionario(c.id, 'borrador'))} style={link('#5F5E5A')}>Terminar prueba</button>}
         {c.estado === 'abierto' && <button onClick={() => hacer(() => cambiarEstadoCuestionario(c.id, 'cerrado'))} style={link('#5F5E5A')}>Cerrar</button>}
         {c.estado === 'cerrado' && <button onClick={() => hacer(() => cambiarEstadoCuestionario(c.id, 'abierto'))} style={link('#5F5E5A')}>Reabrir</button>}
         <button onClick={() => hacer(() => duplicarCuestionario(c.id))} style={link('#5F5E5A')} title="Crea una copia en borrador, sin respuestas">Duplicar</button>

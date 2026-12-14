@@ -50,7 +50,7 @@ export function plantillaBalance(anio = new Date().getFullYear()) {
       { tipo: 'texto',    texto: '¿Qué te gustaría cantar el año que viene?', ayuda: 'Obras, autores, estilos…' },
       { tipo: 'texto',    texto: '¿Qué obras de repertorios anteriores te gustaría volver a cantar?' },
       { tipo: 'escala',   texto: '¿Cuánto te ayudó la app para estudiar y estar al tanto?' },
-      { tipo: 'texto',    texto: '¿Algo más que quieras contarnos?' },
+      { tipo: 'texto',    texto: '¿Algo más que quieras contarme?' },
     ],
   }
 }
@@ -95,7 +95,7 @@ export function useCuestionariosCantante() {
       .from('cuestionarios')
       .select('*, cuestionario_preguntas(id)')
       .eq('coro_id', coro.id)
-      .in('estado', ['abierto', 'cerrado'])
+      .in('estado', ['abierto', 'cerrado', 'prueba'])   // 'prueba' solo lo devuelve la base a directores y admins
       .order('publicado_en', { ascending: false, nullsFirst: false })
     if (error) { setFalta(true); setCuestionarios([]); setCargando(false); return }
 
@@ -117,7 +117,7 @@ export function useCuestionariosCantante() {
         miEstado: porId[c.id]?.enviado_en ? 'enviado' : porId[c.id] ? 'a_medias' : 'pendiente',
       }))
       // Los cerrados que no respondí no me sirven de nada
-      .filter(c => c.estado === 'abierto' || c.miEstado !== 'pendiente'))
+      .filter(c => c.estado === 'abierto' || c.estado === 'prueba' || c.miEstado !== 'pendiente'))
     setFalta(false)
     setCargando(false)
   }, [])
@@ -129,7 +129,7 @@ export function useCuestionariosCantante() {
 // Cantidad de cuestionarios abiertos sin enviar (para el menú y para Inicio)
 export function useCuestionariosPendientes() {
   const { cuestionarios, cargando, recargar } = useCuestionariosCantante()
-  const pendientes = cuestionarios.filter(c => c.estado === 'abierto' && c.miEstado !== 'enviado')
+  const pendientes = cuestionarios.filter(c => ['abierto', 'prueba'].includes(c.estado) && c.miEstado !== 'enviado')
   return { pendientes, cargando, recargar }
 }
 
@@ -291,6 +291,8 @@ export async function guardarCuestionario({ id, titulo, descripcion, mensaje_fin
 }
 
 export async function publicarCuestionario(c) {
+  // Si estaba en prueba, las respuestas de prueba (de la dirección) no cuentan
+  if (c.estado === 'prueba') await supabase.from('cuestionario_respuestas').delete().eq('cuestionario_id', c.id)
   const { error } = await supabase.from('cuestionarios')
     .update({ estado: 'abierto', publicado_en: c.publicado_en || new Date().toISOString() }).eq('id', c.id)
   if (error) return { ok: false, error: error.message }

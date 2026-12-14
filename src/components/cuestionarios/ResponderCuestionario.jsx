@@ -27,7 +27,7 @@ export default function ResponderCuestionario({ cuestionarioId, onVolver }) {
     </div>
   )
 
-  const abierto = cuestionario.estado === 'abierto'
+  const abierto = cuestionario.estado === 'abierto' || cuestionario.estado === 'prueba'
   const enviado = !!miRespuesta?.enviado_en
   const soloLectura = !abierto || (enviado && !editando)
   const respondidas = preguntas.filter(p => tieneRespuesta(respuestas[p.id])).length
@@ -99,6 +99,12 @@ export default function ResponderCuestionario({ cuestionarioId, onVolver }) {
               Editar mis respuestas
             </button>
           )}
+        </div>
+      )}
+
+      {cuestionario.estado === 'prueba' && (
+        <div style={{ background: '#FFF3D6', borderRadius: '12px', padding: '12px 16px', marginBottom: '16px', fontSize: '13px', color: '#6B4A00', lineHeight: 1.45 }}>
+          🧪 <b>Modo prueba:</b> lo ves solo vos. Respondelo para ver cómo queda; cuando lo envíes al coro, estas respuestas se borran.
         </div>
       )}
 

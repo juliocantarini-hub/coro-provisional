@@ -120,7 +120,7 @@ export default function EditorCuestionario({ id, inicial, plantillaId, onListo, 
 
   if (!form) return <div style={{ padding: '32px', textAlign: 'center', color: '#888780', fontSize: '13px' }}>Cargando…</div>
 
-  const publicado = form.estado && form.estado !== 'borrador'
+  const publicado = ['abierto', 'cerrado'].includes(form.estado)
   const set = (campo, valor) => setForm(f => ({ ...f, [campo]: valor }))
   const setPregunta = (i, p) => setForm(f => ({ ...f, preguntas: f.preguntas.map((x, k) => k === i ? p : x) }))
   const mover = (i, d) => setForm(f => {

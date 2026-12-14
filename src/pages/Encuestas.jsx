@@ -63,7 +63,7 @@ export default function Encuestas() {
   const enCuestionarios = pestana === 'cuestionarios'
   const cargando = enCuestionarios ? cargandoCuestionarios : cargandoEncuestas
   const lista = enCuestionarios ? cuestionarios : encuestas
-  const pendientes = cuestionarios.filter(c => c.estado === 'abierto' && c.miEstado !== 'enviado').length
+  const pendientes = cuestionarios.filter(c => ['abierto', 'prueba'].includes(c.estado) && c.miEstado !== 'enviado').length
   const nombre = enCuestionarios ? 'cuestionario' : 'encuesta'
 
   return (
