@@ -68,11 +68,11 @@ async function miPerfilId() {
   return data?.session?.user?.id || null
 }
 
-async function enviarNotificacionCuestionario(coroId, titulo) {
+async function enviarNotificacionCuestionario(coroId, titulo, id) {
   try {
     if (!coroId) return
     await supabase.functions.invoke('enviar-notificaciones', {
-      body: { coro_id: coroId, titulo: `Nuevo cuestionario: ${titulo}`, cuerpo: 'Tomate unos minutos para responderlo.', url: '/encuestas' }
+      body: { coro_id: coroId, titulo: `Nuevo cuestionario: ${titulo}`, cuerpo: 'Tomate unos minutos para responderlo.', url: `/encuestas?cuestionario=${id}` }   // al tocarla, abre el cuestionario
     })
   } catch (err) {
     console.error('Error al enviar notificación:', err)
@@ -305,7 +305,7 @@ export async function publicarCuestionario(c) {
   const { error } = await supabase.from('cuestionarios')
     .update({ estado: 'abierto', publicado_en: c.publicado_en || new Date().toISOString() }).eq('id', c.id)
   if (error) return { ok: false, error: error.message }
-  if (!c.publicado_en) await enviarNotificacionCuestionario(c.coro_id, c.titulo)
+  if (!c.publicado_en) await enviarNotificacionCuestionario(c.coro_id, c.titulo, c.id)
   return { ok: true }
 }
 
