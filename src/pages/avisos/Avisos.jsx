@@ -141,6 +141,7 @@ function AvisoCard({ aviso, estaAbierto, onAbrir, navigate }) {
 
   const obras = aviso.avisos_obras?.map(ao => ao.obras).filter(Boolean) || []
   const eventos = aviso.avisos_eventos?.map(ae => ae.eventos).filter(Boolean) || []
+  const cuestionario = aviso.cuestionarios && aviso.cuestionarios.estado !== 'cerrado' ? aviso.cuestionarios : null
 
   return (
     <div style={{
@@ -208,6 +209,15 @@ function AvisoCard({ aviso, estaAbierto, onAbrir, navigate }) {
                   {e.titulo} →
                 </button>
               ))}
+            </div>
+          )}
+
+          {cuestionario && (
+            <div style={{ marginBottom: '10px' }}>
+              <button onClick={ev => { ev.stopPropagation(); navigate(`/encuestas?cuestionario=${cuestionario.id}`) }}
+                style={{ fontSize: '13px', color: '#FFFFFF', background: '#0F6E56', border: 'none', padding: '9px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600' }}>
+                📝 Responder cuestionario
+              </button>
             </div>
           )}
 

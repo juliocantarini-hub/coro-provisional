@@ -15,7 +15,7 @@ export function useAvisos(filtros = {}) {
       const coro = await getCoroActual()
       let query = supabase
         .from('avisos')
-        .select(`*, avisos_leidos!left(leido_en, perfil_id), avisos_obras(obra_id, obras(id, titulo)), avisos_eventos(evento_id, eventos(id, titulo))`)
+        .select(`*, avisos_leidos!left(leido_en, perfil_id), avisos_obras(obra_id, obras(id, titulo)), avisos_eventos(evento_id, eventos(id, titulo)), cuestionarios(id, titulo, estado)`)
         .eq('coro_id', coro.id)
         .eq('publicado', true)
         .order('creado_en', { ascending: false })

@@ -16,12 +16,15 @@ function compartirWhatsApp(aviso, e) {
   window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank')
 }
 
-async function enviarNotificacionAviso(titulo, cuerpo) {
+// Si el aviso tiene un cuestionario, la notificación abre directamente el cuestionario
+const urlAviso = (cuestionarioId) => cuestionarioId ? `/encuestas?cuestionario=${cuestionarioId}` : '/avisos'
+
+async function enviarNotificacionAviso(titulo, cuerpo, url = '/avisos') {
   try {
     const coro = await getCoroActual()
     if (!coro) return
     await supabase.functions.invoke('enviar-notificaciones', {
-      body: { coro_id: coro.id, titulo: `Nuevo aviso: ${titulo}`, cuerpo: cuerpo || '', url: '/avisos' }
+      body: { coro_id: coro.id, titulo: `Nuevo aviso: ${titulo}`, cuerpo: cuerpo || '', url }
     })
   } catch (err) {
     console.error('Error al enviar notificación:', err)
@@ -45,7 +48,7 @@ export function AvisosAdmin() {
     setProcesando(aviso.id)
     await publicarAviso(aviso.id, !aviso.publicado)
     if (!aviso.publicado) {
-      await enviarNotificacionAviso(aviso.titulo, aviso.cuerpo)
+      await enviarNotificacionAviso(aviso.titulo, aviso.cuerpo, urlAviso(aviso.cuestionario_id))
     }
     await recargar()
     setProcesando(null)
@@ -257,6 +260,8 @@ function AvisoForm({ aviso, onGuardar, onCancelar }) {
   const [obrasSeleccionadas, setObrasSeleccionadas] = useState(
     aviso?.avisos_obras?.map(ao => ao.obra_id) || []
   )
+  const [cuestionarios, setCuestionarios] = useState([])
+  const [cuestionarioId, setCuestionarioId] = useState(aviso?.cuestionario_id || '')
   const [eventosSeleccionados, setEventosSeleccionados] = useState(
     aviso?.avisos_eventos?.map(ae => ae.evento_id) || []
   )
@@ -291,6 +296,9 @@ function AvisoForm({ aviso, onGuardar, onCancelar }) {
         .then(({ data }) => setObras(data || []))
       supabase.from('eventos').select('id, titulo').eq('coro_id', coro.id).eq('publicado', true).order('fecha_inicio', { ascending: false })
         .then(({ data }) => setEventos(data || []))
+      // Cuestionarios abiertos o en prueba (y el que ya tenga el aviso, aunque esté cerrado)
+      supabase.from('cuestionarios').select('id, titulo, estado, es_plantilla').eq('coro_id', coro.id).neq('estado', 'borrador').order('creado_en', { ascending: false })
+        .then(({ data }) => setCuestionarios((data || []).filter(c => !c.es_plantilla && (c.estado !== 'cerrado' || c.id === aviso?.cuestionario_id))))
     }
     cargarOpciones()
   }, [])
@@ -343,6 +351,7 @@ function AvisoForm({ aviso, onGuardar, onCancelar }) {
       titulo: form.titulo.trim(),
       cuerpo: form.cuerpo.trim() || null,
       tipo: form.tipo,
+      cuestionario_id: cuestionarioId || null,
       publicado: publicar,
     }
 
@@ -375,7 +384,7 @@ function AvisoForm({ aviso, onGuardar, onCancelar }) {
     }
 
     if (ok && publicar && !esEdicion) {
-      await enviarNotificacionAviso(datos.titulo, datos.cuerpo || '')
+      await enviarNotificacionAviso(datos.titulo, datos.cuerpo || '', urlAviso(datos.cuestionario_id))
     }
 
     setGuardando(false)
@@ -465,6 +474,24 @@ function AvisoForm({ aviso, onGuardar, onCancelar }) {
               </div>
             )}
           </div>
+        </Campo>
+      )}
+
+      {/* Cuestionario relacionado: el cantante ve un botón para responderlo */}
+      {(cuestionarios.length > 0 || cuestionarioId) && (
+        <Campo label="Cuestionario (opcional)">
+          <select value={cuestionarioId} onChange={e => setCuestionarioId(e.target.value)}
+            style={{ width: '100%', height: '38px', border: '1px solid #D3D1C7', borderRadius: '8px', padding: '0 10px', fontSize: '13px', color: cuestionarioId ? '#1A1A18' : '#B4B2A9', background: '#FFFFFF', outline: 'none', boxSizing: 'border-box', cursor: 'pointer' }}>
+            <option value="">Ninguno</option>
+            {cuestionarios.map(c => (
+              <option key={c.id} value={c.id}>{c.titulo}{c.estado === 'prueba' ? ' (en prueba)' : c.estado === 'cerrado' ? ' (cerrado)' : ''}</option>
+            ))}
+          </select>
+          {cuestionarioId && (
+            <div style={{ fontSize: '11px', color: '#888780', marginTop: '5px', lineHeight: 1.4 }}>
+              Los cantantes ven el botón "📝 Responder cuestionario" y la notificación los lleva directo a responderlo.
+            </div>
+          )}
         </Campo>
       )}
 
