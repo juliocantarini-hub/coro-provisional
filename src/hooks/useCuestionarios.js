@@ -223,6 +223,14 @@ export function useCuestionariosAdmin() {
 }
 
 // ─── Director: crear, editar, publicar, cerrar, duplicar, eliminar ───
+// Obras del coro para elegir cuáles aparecen en una pregunta de tipo "obras"
+export async function cargarObrasCoro() {
+  const coro = await getCoroActual()
+  if (!coro) return []
+  const { data } = await supabase.from('obras').select('id, titulo, estado, publicada').eq('coro_id', coro.id).order('titulo')
+  return data || []
+}
+
 export async function cargarCuestionarioCompleto(id) {
   const [{ data: c }, { data: p }] = await Promise.all([
     supabase.from('cuestionarios').select('*').eq('id', id).maybeSingle(),
@@ -239,7 +247,8 @@ function limpiarPreguntas(preguntas) {
       tipo: p.tipo,
       texto: p.texto.trim(),
       ayuda: p.ayuda?.trim() || null,
-      opciones: ['opcion', 'multiple'].includes(p.tipo) ? (p.opciones || []).map(o => o.trim()).filter(Boolean)
+      // obras: las elegidas por la dirección (vacío = todas las publicadas)
+      opciones: ['opcion', 'multiple', 'obras'].includes(p.tipo) ? (p.opciones || []).map(o => String(o).trim()).filter(Boolean)
         : p.tipo === 'escala' ? palabrasEscala({ opciones: (p.opciones || []).map(o => String(o).trim()) }) : [],
       obligatoria: !!p.obligatoria,
     }))

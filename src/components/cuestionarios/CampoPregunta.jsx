@@ -23,7 +23,9 @@ export default function CampoPregunta({ pregunta, numero, valor, onCambio, obras
     const actual = lista(valor)
     onCambio(actual.includes(op) ? actual.filter(x => x !== op) : [...actual, op])
   }
-  const base = p.tipo === 'obras' ? obras : p.tipo === 'sino' ? ['Sí', 'No'] : (p.opciones || [])
+  const elegidasDireccion = (p.opciones || []).filter(Boolean)
+  const base = p.tipo === 'obras' ? (elegidasDireccion.length ? elegidasDireccion : obras)
+    : p.tipo === 'sino' ? ['Sí', 'No'] : (p.opciones || [])
   // Si ya había elegido algo que después se quitó de la lista, se sigue mostrando
   const elegidas = Array.isArray(valor) ? valor : (typeof valor === 'string' && valor ? [valor] : [])
   const opciones = [...base, ...elegidas.filter(x => !base.includes(x))]

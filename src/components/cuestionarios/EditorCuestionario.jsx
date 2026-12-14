@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TIPOS_PREGUNTA, ESCALAS_SUGERIDAS, CARAS_ESCALA, palabrasEscala, guardarCuestionario, publicarCuestionario, cargarCuestionarioCompleto, guardarComoPlantilla } from '../../hooks/useCuestionarios'
+import { TIPOS_PREGUNTA, ESCALAS_SUGERIDAS, CARAS_ESCALA, palabrasEscala, cargarObrasCoro, guardarCuestionario, publicarCuestionario, cargarCuestionarioCompleto, guardarComoPlantilla } from '../../hooks/useCuestionarios'
 
 const VERDE = '#0F6E56'
 const inputStyle = { width: '100%', height: '38px', border: '1px solid #D3D1C7', borderRadius: '8px', padding: '0 12px', fontSize: '13px', color: '#1A1A18', background: '#FFFFFF', outline: 'none', boxSizing: 'border-box' }
@@ -19,7 +19,51 @@ function Campo({ label, children }) {
   )
 }
 
-function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar }) {
+// Elegir qué obras aparecen (vacío = todas las publicadas, que es como venía funcionando)
+function SelectorObras({ p, obrasCoro, set }) {
+  const elegidas = (p.opciones || []).map(String).filter(Boolean)
+  const todas = elegidas.length === 0
+  const publicadas = obrasCoro.filter(o => o.publicada).map(o => o.titulo)
+  const alternar = (t) => set('opciones', elegidas.includes(t) ? elegidas.filter(x => x !== t) : [...elegidas, t])
+  const ESTADO_OBRA = { estudio: 'en estudio', activo: 'activa', concierto: 'concierto', archivado: 'archivada' }
+
+  return (
+    <div style={{ marginTop: '10px' }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#5F5E5A', cursor: 'pointer', width: 'fit-content' }}>
+        <input type="checkbox" checked={todas}
+          onChange={e => set('opciones', e.target.checked ? [] : (publicadas.length ? publicadas : obrasCoro.map(o => o.titulo)))} />
+        Mostrar todas las obras publicadas
+      </label>
+      {!todas && (
+        <div style={{ marginTop: '8px', border: '1px solid #E8E6DF', borderRadius: '10px', padding: '8px 10px', maxHeight: '260px', overflowY: 'auto', background: '#FCFBF9' }}>
+          <div style={{ display: 'flex', gap: '12px', fontSize: '11px', marginBottom: '6px' }}>
+            <span style={{ color: '#888780' }}>{elegidas.length} elegidas</span>
+            <button type="button" onClick={() => set('opciones', obrasCoro.map(o => o.titulo))}
+              style={{ fontSize: '11px', color: '#0F6E56', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline' }}>Marcar todas</button>
+          </div>
+          {obrasCoro.length === 0 && <div style={{ fontSize: '12px', color: '#B4B2A9' }}>No hay obras cargadas.</div>}
+          {obrasCoro.map(o => (
+            <label key={o.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#2C2C2A', padding: '4px 0', cursor: 'pointer' }}>
+              <input type="checkbox" checked={elegidas.includes(o.titulo)} onChange={() => alternar(o.titulo)} />
+              <span style={{ flex: 1 }}>{o.titulo}</span>
+              {(!o.publicada || o.estado === 'archivado') && (
+                <span style={{ fontSize: '10px', color: '#888780', background: '#F1EFE8', borderRadius: '8px', padding: '1px 6px' }}>
+                  {!o.publicada ? 'sin publicar' : ESTADO_OBRA[o.estado]}
+                </span>
+              )}
+            </label>
+          ))}
+        </div>
+      )}
+      <div style={{ fontSize: '11px', color: '#888780', marginTop: '6px' }}>
+        {todas ? 'Aparecen todas las obras publicadas del coro. ' : 'Aparecen solo las obras marcadas (también podés incluir archivadas de otros años). '}
+        Pueden elegir más de una.
+      </div>
+    </div>
+  )
+}
+
+function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar, obrasCoro = [] }) {
   const set = (campo, valor) => onCambio({ ...p, [campo]: valor })
   const conOpciones = ['opcion', 'multiple'].includes(p.tipo)
   const opciones = p.opciones?.length ? p.opciones : ['', '']
@@ -31,8 +75,9 @@ function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar }) {
         <select value={p.tipo} onChange={e => {
             const tipo = e.target.value
             // Las palabras de la escala y las opciones no se mezclan al cambiar de tipo
-            const cambiaEscala = (tipo === 'escala') !== (p.tipo === 'escala')
-            onCambio({ ...p, tipo, opciones: cambiaEscala ? (tipo === 'escala' ? palabrasEscala({}) : ['', '']) : p.opciones })
+            const grupo = (t) => (t === 'escala' ? 'escala' : t === 'obras' ? 'obras' : 'otras')
+            const cambia = grupo(tipo) !== grupo(p.tipo)
+            onCambio({ ...p, tipo, opciones: cambia ? (tipo === 'escala' ? palabrasEscala({}) : tipo === 'obras' ? [] : ['', '']) : p.opciones })
           }} style={{ ...inputStyle, flex: 1, height: '32px', fontSize: '12px' }}>
           {TIPOS_PREGUNTA.map(t => <option key={t.valor} value={t.valor}>{t.label}</option>)}
         </select>
@@ -63,7 +108,7 @@ function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar }) {
           )}
         </div>
       )}
-      {p.tipo === 'obras' && <div style={{ fontSize: '11px', color: '#888780', marginTop: '8px' }}>Las opciones son las obras publicadas del coro. Pueden elegir más de una.</div>}
+      {p.tipo === 'obras' && <SelectorObras p={p} obrasCoro={obrasCoro} set={set} />}
       {p.tipo === 'escala' && (() => {
         // Mientras se escribe se respeta lo tipeado (aunque quede vacío); al guardar, una vacía toma la de siempre
         const palabras = p.opciones?.length === 5 ? p.opciones : palabrasEscala(p)
@@ -104,6 +149,8 @@ function EditorPregunta({ p, i, total, onCambio, onMover, onQuitar }) {
 export default function EditorCuestionario({ id, inicial, plantillaId, onListo, onCancelar, onPlantillaGuardada }) {
   const [form, setForm] = useState(null)
   const [msgPlantilla, setMsgPlantilla] = useState('')
+  const [obrasCoro, setObrasCoro] = useState([])
+  useEffect(() => { cargarObrasCoro().then(setObrasCoro) }, [])
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
@@ -181,7 +228,7 @@ export default function EditorCuestionario({ id, inicial, plantillaId, onListo, 
 
       <div style={{ fontSize: '12px', fontWeight: 500, color: '#5F5E5A', margin: '18px 0 8px' }}>Preguntas ({form.preguntas.length})</div>
       {form.preguntas.map((p, i) => (
-        <EditorPregunta key={p._k} p={p} i={i} total={form.preguntas.length}
+        <EditorPregunta key={p._k} p={p} i={i} total={form.preguntas.length} obrasCoro={obrasCoro}
           onCambio={np => setPregunta(i, np)} onMover={d => mover(i, d)} onQuitar={() => quitar(i)} />
       ))}
       <button type="button" onClick={() => set('preguntas', [...form.preguntas, preguntaVacia()])}
