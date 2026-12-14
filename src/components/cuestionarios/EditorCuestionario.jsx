@@ -19,46 +19,76 @@ function Campo({ label, children }) {
   )
 }
 
-// Elegir qué obras aparecen (vacío = todas las publicadas, que es como venía funcionando)
+// Elegir qué obras aparecen: pastillas con × para sacar y "+ Agregar obra" para sumar.
+// Lista vacía en la base = todas las obras publicadas (como venía funcionando).
 function SelectorObras({ p, obrasCoro, set }) {
+  const [agregando, setAgregando] = useState(false)
   const elegidas = (p.opciones || []).map(String).filter(Boolean)
   const todas = elegidas.length === 0
   const publicadas = obrasCoro.filter(o => o.publicada).map(o => o.titulo)
-  const alternar = (t) => set('opciones', elegidas.includes(t) ? elegidas.filter(x => x !== t) : [...elegidas, t])
+  const visibles = todas ? publicadas : elegidas
+  const disponibles = obrasCoro.filter(o => !visibles.includes(o.titulo))
   const ESTADO_OBRA = { estudio: 'en estudio', activo: 'activa', concierto: 'concierto', archivado: 'archivada' }
+  const etiqueta = (o) => (!o.publicada ? 'sin publicar' : o.estado === 'archivado' ? ESTADO_OBRA[o.estado] : '')
+
+  const sacar = (t) => {
+    const quedan = visibles.filter(x => x !== t)
+    if (quedan.length) set('opciones', quedan)   // nunca queda vacía (vacía significaría "todas")
+  }
+  const sumar = (t) => { set('opciones', [...visibles, t]); setAgregando(false) }
 
   return (
     <div style={{ marginTop: '10px' }}>
-      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#5F5E5A', cursor: 'pointer', width: 'fit-content' }}>
-        <input type="checkbox" checked={todas}
-          onChange={e => set('opciones', e.target.checked ? [] : (publicadas.length ? publicadas : obrasCoro.map(o => o.titulo)))} />
-        Mostrar todas las obras publicadas
-      </label>
-      {!todas && (
-        <div style={{ marginTop: '8px', border: '1px solid #E8E6DF', borderRadius: '10px', padding: '8px 10px', maxHeight: '260px', overflowY: 'auto', background: '#FCFBF9' }}>
-          <div style={{ display: 'flex', gap: '12px', fontSize: '11px', marginBottom: '6px' }}>
-            <span style={{ color: '#888780' }}>{elegidas.length} elegidas</span>
-            <button type="button" onClick={() => set('opciones', obrasCoro.map(o => o.titulo))}
-              style={{ fontSize: '11px', color: '#0F6E56', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline' }}>Marcar todas</button>
-          </div>
-          {obrasCoro.length === 0 && <div style={{ fontSize: '12px', color: '#B4B2A9' }}>No hay obras cargadas.</div>}
-          {obrasCoro.map(o => (
-            <label key={o.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#2C2C2A', padding: '4px 0', cursor: 'pointer' }}>
-              <input type="checkbox" checked={elegidas.includes(o.titulo)} onChange={() => alternar(o.titulo)} />
-              <span style={{ flex: 1 }}>{o.titulo}</span>
-              {(!o.publicada || o.estado === 'archivado') && (
-                <span style={{ fontSize: '10px', color: '#888780', background: '#F1EFE8', borderRadius: '8px', padding: '1px 6px' }}>
-                  {!o.publicada ? 'sin publicar' : ESTADO_OBRA[o.estado]}
-                </span>
-              )}
-            </label>
-          ))}
+      <div style={{ fontSize: '11px', color: '#888780', marginBottom: '6px' }}>
+        {todas ? 'Aparecen todas las obras publicadas. Sacá con × las que no quieras mostrar.' : `Aparecen ${visibles.length} obra${visibles.length !== 1 ? 's' : ''}.`}
+        {' '}Pueden elegir más de una.
+      </div>
+
+      {obrasCoro.length === 0 ? (
+        <div style={{ fontSize: '12px', color: '#B4B2A9' }}>No hay obras cargadas.</div>
+      ) : (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+          {visibles.map(t => {
+            const o = obrasCoro.find(x => x.titulo === t)
+            const et = o ? etiqueta(o) : ''
+            return (
+              <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#3D1C6E', background: '#F3EFF8', border: '1px solid #DCD0EE', borderRadius: '16px', padding: '4px 4px 4px 11px' }}>
+                ♪ {t}{et && <span style={{ fontSize: '10px', color: '#888780' }}>· {et}</span>}
+                <button type="button" onClick={() => sacar(t)} disabled={visibles.length === 1}
+                  title={visibles.length === 1 ? 'Tiene que quedar al menos una' : 'Sacar'}
+                  aria-label={`Sacar ${t}`}
+                  style={{ width: '20px', height: '20px', borderRadius: '50%', border: 'none', background: visibles.length === 1 ? 'transparent' : '#E6DCF3', color: '#5B3B8C', cursor: visibles.length === 1 ? 'default' : 'pointer', fontSize: '13px', lineHeight: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', opacity: visibles.length === 1 ? 0.3 : 1 }}>
+                  ×
+                </button>
+              </span>
+            )
+          })}
+
+          {disponibles.length > 0 && (
+            agregando ? (
+              <select autoFocus defaultValue="" onChange={e => e.target.value && sumar(e.target.value)} onBlur={() => setAgregando(false)}
+                style={{ height: '30px', borderRadius: '16px', border: '1px solid #0F6E56', padding: '0 10px', fontSize: '12px', color: '#1A1A18', background: '#FFFFFF' }}>
+                <option value="" disabled>Elegí una obra…</option>
+                {disponibles.map(o => (
+                  <option key={o.id} value={o.titulo}>{o.titulo}{etiqueta(o) ? ` (${etiqueta(o)})` : ''}</option>
+                ))}
+              </select>
+            ) : (
+              <button type="button" onClick={() => setAgregando(true)}
+                style={{ fontSize: '12px', color: '#0F6E56', background: '#FFFFFF', border: '1px dashed #0F6E56', borderRadius: '16px', padding: '4px 11px', cursor: 'pointer', fontWeight: 500 }}>
+                + Agregar obra
+              </button>
+            )
+          )}
         </div>
       )}
-      <div style={{ fontSize: '11px', color: '#888780', marginTop: '6px' }}>
-        {todas ? 'Aparecen todas las obras publicadas del coro. ' : 'Aparecen solo las obras marcadas (también podés incluir archivadas de otros años). '}
-        Pueden elegir más de una.
-      </div>
+
+      {!todas && (
+        <button type="button" onClick={() => set('opciones', [])}
+          style={{ fontSize: '11px', color: '#5F5E5A', background: 'none', border: 'none', padding: 0, marginTop: '8px', cursor: 'pointer', textDecoration: 'underline' }}>
+          Volver a mostrar todas las publicadas
+        </button>
+      )}
     </div>
   )
 }
