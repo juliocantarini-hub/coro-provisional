@@ -17,7 +17,7 @@ export function useHistorialNotificaciones() {
     if (!coro) { setEnvios([]); setCargando(false); return }
     const [{ data, error }, { data: perf }] = await Promise.all([
       supabase.from('notificaciones_envios')
-        .select('*, notificaciones_destinos(perfil_id, dispositivos, enviadas, fallidas, vencidas, abierta_en)')
+        .select('*, notificaciones_destinos(*)')
         .eq('coro_id', coro.id)
         .order('creado_en', { ascending: false })
         .limit(150),

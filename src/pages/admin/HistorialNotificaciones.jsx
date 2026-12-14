@@ -11,6 +11,12 @@ const fechaHora = (iso) => {
   return mismoDia ? `Hoy ${hora}` : `${d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })} · ${hora}`
 }
 const ORDEN = { abrio: 0, enviada: 1, fallo: 2, vencido: 3 }
+// Aparato que no abre la app hace más de 30 días
+const usoViejo = (iso) => {
+  if (!iso) return ''
+  const dias = Math.floor((Date.now() - new Date(iso)) / 86400000)
+  return dias > 30 ? ` (sin abrir la app hace ${dias} días)` : ''
+}
 
 function estadoDestino(d) {
   if (d.abierta_en) return { clave: 'abrio', txt: `👆 La abrió · ${fechaHora(d.abierta_en)}`, color: '#04342C', bg: '#E1F5EE' }
@@ -58,12 +64,21 @@ function Envio({ e, perfiles, activos }) {
         <div style={{ borderTop: '1px solid #F1EFE8', padding: '10px 16px 14px', background: '#FCFBF9' }}>
           {destinos.map(d => (
             <div key={d.perfil_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', padding: '6px 0', borderBottom: '1px solid #F1EFE8' }}>
-              <span style={{ fontSize: '13px', color: '#1A1A18', minWidth: 0 }}>
+              <span style={{ fontSize: '13px', color: '#1A1A18', minWidth: 0, flex: 1 }}>
                 {d.perfil?.nombre || 'Sin nombre'}
                 {d.perfil?.voz && <span style={{ fontSize: '11px', color: '#888780', textTransform: 'capitalize' }}> · {d.perfil.voz}</span>}
                 {d.dispositivos > 1 && <span style={{ fontSize: '11px', color: '#B4B2A9' }}> · {d.dispositivos} dispositivos</span>}
+                {d.detalle?.length > 0 && (
+                  <span style={{ display: 'block', fontSize: '11px', color: '#888780', marginTop: '2px', lineHeight: 1.5 }}>
+                    {d.detalle.map((x, i) => (
+                      <span key={i} style={{ display: 'inline-block', marginRight: '10px' }}>
+                        {x.estado === 'enviada' ? '✓' : x.estado === 'vencida' ? '♻' : '⚠'} {x.aparato}{usoViejo(x.visto_en)}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </span>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: d.estado.color, background: d.estado.bg, borderRadius: '10px', padding: '2px 8px', whiteSpace: 'nowrap' }}>{d.estado.txt}</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: d.estado.color, background: d.estado.bg, borderRadius: '10px', padding: '2px 8px', whiteSpace: 'nowrap', flexShrink: 0 }}>{d.estado.txt}</span>
             </div>
           ))}
           {sinActivar.length > 0 && (

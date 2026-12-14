@@ -38,6 +38,24 @@ export async function olvidarDispositivoPush(userId) {
   }
 }
 
+// Qué aparato es (para el historial de notificaciones): "iPhone · app", "Android · Chrome", "Windows · Edge"…
+export function etiquetaDispositivo() {
+  try {
+    const ua = navigator.userAgent || ''
+    const app = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true
+    const so = /iPhone/.test(ua) ? 'iPhone'
+      : (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iPad'
+      : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android' : 'Tablet Android')
+      : /Windows/.test(ua) ? 'Windows'
+      : /Macintosh/.test(ua) ? 'Mac'
+      : /Linux/.test(ua) ? 'Linux' : 'Otro'
+    const nav = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+      : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /OPR\//.test(ua) ? 'Opera'
+      : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : ''
+    return app ? `${so} · app` : (nav ? `${so} · ${nav}` : so)
+  } catch { return null }
+}
+
 export async function suscribirPush(user) {
   if (!user) return { ok: false, motivo: 'sin_usuario' }
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -85,10 +103,15 @@ export async function suscribirPush(user) {
     }
     if (coro) datos.coro_id = coro.id
 
-    await supabase.from('push_suscripciones').upsert(
-      datos,
+    // Cada vez que se abre la app se anota qué aparato es y cuándo se usó por última vez.
+    // Si la base todavía no tiene esas columnas, se guarda igual sin ellas.
+    const { error: errUpsert } = await supabase.from('push_suscripciones').upsert(
+      { ...datos, dispositivo: etiquetaDispositivo(), visto_en: new Date().toISOString() },
       { onConflict: 'perfil_id,endpoint' }
     )
+    if (errUpsert) {
+      await supabase.from('push_suscripciones').upsert(datos, { onConflict: 'perfil_id,endpoint' })
+    }
 
     try { localStorage.setItem('corum_push_endpoint', endpoint) } catch {}
 

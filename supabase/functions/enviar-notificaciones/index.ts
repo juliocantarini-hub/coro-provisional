@@ -21,6 +21,17 @@ function conMarca(url: string, envioId: string | null) {
   return url + (url.includes('?') ? '&' : '?') + 'notif=' + envioId
 }
 
+// Nombre del aparato: el que anotó la app; si es un registro viejo, se deduce del servicio
+function aparato(s: any) {
+  if (s.dispositivo) return s.dispositivo
+  const e = String(s.endpoint || '')
+  if (e.includes('push.apple.com')) return 'Apple (iPhone o Mac)'
+  if (e.includes('fcm.googleapis.com')) return 'Chrome / Android'
+  if (e.includes('mozilla')) return 'Firefox'
+  if (e.includes('notify.windows.com')) return 'Edge'
+  return 'Sin identificar'
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', {
@@ -86,21 +97,24 @@ Deno.serve(async (req) => {
 
       const payload = JSON.stringify({ title: titulo, body: cuerpo || '', url: conMarca(url || '/', envioId) })
 
-      const porPersona = new Map<string, { dispositivos: number, enviadas: number, fallidas: number, vencidas: number }>()
+      const porPersona = new Map<string, { dispositivos: number, enviadas: number, fallidas: number, vencidas: number, detalle: any[] }>()
       const resultados = await Promise.allSettled(subs.map(async (s) => {
-        const p = porPersona.get(s.perfil_id) ?? { dispositivos: 0, enviadas: 0, fallidas: 0, vencidas: 0 }
+        const p = porPersona.get(s.perfil_id) ?? { dispositivos: 0, enviadas: 0, fallidas: 0, vencidas: 0, detalle: [] }
         p.dispositivos++
         porPersona.set(s.perfil_id, p)
         try {
           await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload,
             { urgency: 'high', TTL: 60 * 60 * 24 })   // high: Android la entrega enseguida aunque el celu esté en reposo
           p.enviadas++
+          p.detalle.push({ aparato: aparato(s), estado: 'enviada', visto_en: s.visto_en ?? null })
         } catch (err: any) {
           if (err.statusCode === 410 || err.statusCode === 404) {
             p.vencidas++
+            p.detalle.push({ aparato: aparato(s), estado: 'vencida', visto_en: s.visto_en ?? null })
             await supabase.from('push_suscripciones').delete().eq('id', s.id)
           } else {
             p.fallidas++
+            p.detalle.push({ aparato: aparato(s), estado: 'fallo', codigo: err.statusCode ?? null, visto_en: s.visto_en ?? null })
           }
           throw err
         }
@@ -114,7 +128,11 @@ Deno.serve(async (req) => {
       if (envioId) {
         try {
           const filas = [...porPersona.entries()].map(([pid, p]) => ({ envio_id: envioId, perfil_id: pid, ...p }))
-          if (filas.length) await supabase.from('notificaciones_destinos').insert(filas)
+          if (filas.length) {
+            const { error: errDest } = await supabase.from('notificaciones_destinos').insert(filas)
+            // Base sin la columna "detalle" todavía: se guarda sin el detalle por aparato
+            if (errDest) await supabase.from('notificaciones_destinos').insert(filas.map(({ detalle, ...resto }) => resto))
+          }
           const vencidas = filas.reduce((a, f) => a + f.vencidas, 0)
           await supabase.from('notificaciones_envios')
             .update({ enviadas, fallidas: fallidas - vencidas, vencidas }).eq('id', envioId)
