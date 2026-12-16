@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
+import { usePanelCompacto } from '../../lib/usePanelCompacto'
 import { supabase } from '../../lib/supabase'
 import { getCoroActual } from '../../lib/coro'
-
-function useEsMovil() {
-  return window.innerWidth <= 768
-}
 
 export default function EstudioAdmin() {
   const [datos, setDatos]       = useState([])
@@ -17,7 +14,7 @@ export default function EstudioAdmin() {
   const [textoReinicio, setTextoReinicio] = useState('')
   const [errorReinicio, setErrorReinicio] = useState('')
   const [avisoReinicio, setAvisoReinicio] = useState('')
-  const esMovil = useEsMovil()
+  const [panelRef, esMovil] = usePanelCompacto()
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -114,7 +111,7 @@ export default function EstudioAdmin() {
   )
 
   return (
-    <div>
+    <div ref={panelRef}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 2px' }}>Actividad de estudio</h2>

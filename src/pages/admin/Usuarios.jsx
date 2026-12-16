@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { usePanelCompacto } from '../../lib/usePanelCompacto'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { getCoroActual } from '../../lib/coro'
@@ -28,10 +29,6 @@ const CAMPOS_DISPONIBLES = [
   { key: 'mail',             label: 'Mail' },
   { key: 'fecha_nacimiento', label: 'Fecha de nacimiento' },
 ]
-
-function useEsMovil() {
-  return window.innerWidth <= 768
-}
 
 function imprimirListado(usuarios, camposSeleccionados) {
   const voces = ['soprano', 'contralto', 'tenor', 'bajo']
@@ -144,7 +141,7 @@ export default function Usuarios() {
   const [resetando, setResetando]   = useState(false)
   const [mostrarImprimir, setMostrarImprimir] = useState(false)
   const [camposImprimir, setCamposImprimir]   = useState(['nombre', 'telefono', 'mail'])
-  const esMovil = useEsMovil()
+  const [panelRef, esMovil] = usePanelCompacto()
   const activosDetalle = usePresenciaDetalle()
   const idsOnline = new Set(activosDetalle.map(a => a.id))
   const [pushPorPerfil, setPushPorPerfil] = useState(new Map())
@@ -290,7 +287,7 @@ export default function Usuarios() {
   }
 
   return (
-    <div>
+    <div ref={panelRef}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 2px' }}>Cantantes y Director/a</h2>

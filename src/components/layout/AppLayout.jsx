@@ -212,7 +212,7 @@ export default function AppLayout({ children }) {
         // Se suma env(safe-area-inset-top) porque, instalada como PWA, la barra de
         // estado del teléfono puede superponerse al contenido si no se reserva.
         padding: esMovil ? 'calc(72px + env(safe-area-inset-top, 0px)) 16px 24px' : '28px 32px',
-        flex: 1, minHeight: '100vh', width: esMovil ? '100%' : 'auto', zoom: zoom,
+        flex: 1, minWidth: 0, minHeight: '100vh', width: esMovil ? '100%' : 'auto', zoom: zoom,
       }}>
         {children}
       </main>

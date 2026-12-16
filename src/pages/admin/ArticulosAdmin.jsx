@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { usePanelCompacto } from '../../lib/usePanelCompacto'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import {
@@ -18,10 +19,6 @@ async function enviarNotificacionArticulo(titulo) {
   }
 }
 
-function useEsMovil() {
-  return window.innerWidth <= 768
-}
-
 function extraerDriveId(input) {
   if (!input) return ''
   input = input.trim()
@@ -38,7 +35,7 @@ export function ArticulosAdmin() {
   const { articulos, cargando, recargar } = useArticulosAdmin()
   const [procesando, setProcesando] = useState(null)
   const [confirmEliminar, setConfirmEliminar] = useState(null)
-  const esMovil = useEsMovil()
+  const [panelRef, esMovil] = usePanelCompacto()
 
   async function togglePublicar(art) {
     setProcesando(art.id)
@@ -66,7 +63,7 @@ export function ArticulosAdmin() {
   }
 
   return (
-    <div>
+    <div ref={panelRef}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 'normal', color: '#1A1A18', margin: '0 0 2px' }}>Gestión de textos</h2>
