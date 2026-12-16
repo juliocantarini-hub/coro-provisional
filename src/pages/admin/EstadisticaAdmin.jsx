@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { getCoroActual } from '../../lib/coro'
@@ -22,8 +22,26 @@ const ORDENES = [
 const COLUMNAS_SIN_PRACTICA = '1.5fr 80px 90px 90px 160px 1.4fr'
 const COLUMNAS_CON_PRACTICA = '1.5fr 80px 90px 90px 160px 110px 1.4fr'
 
-function esMovil() {
-  return window.innerWidth <= 768
+// Tabla o tarjetas según el ancho REAL del panel (no de la ventana):
+// en una tablet el menú lateral le quita espacio y la tabla se amontona.
+const ANCHO_MIN_TABLA = 880
+
+function usePanelCompacto() {
+  const ref = useRef(null)
+  const [compacto, setCompacto] = useState(() => window.innerWidth <= 768)
+  useEffect(() => {
+    const el = ref.current
+    const medir = () => setCompacto(window.innerWidth <= 768 || (el ? el.clientWidth < ANCHO_MIN_TABLA : false))
+    medir()
+    if (el && typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(medir)
+      ro.observe(el)
+      return () => ro.disconnect()
+    }
+    window.addEventListener('resize', medir)
+    return () => window.removeEventListener('resize', medir)
+  }, [])
+  return [ref, compacto]
 }
 
 // ─── Formatos ────────────────────────────────────────────────────────────────
@@ -67,7 +85,7 @@ export default function EstadisticaAdmin() {
   const [soloCantantes, setSoloCantantes] = useState(false)
   const [abierto, setAbierto]     = useState(null)
   const [informes, setInformes]   = useState({}) // { perfil_id: { total, ultima } }
-  const movil = esMovil()
+  const [panelRef, movil] = usePanelCompacto()
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -142,7 +160,7 @@ export default function EstadisticaAdmin() {
   const COLUMNAS      = hayPractica ? COLUMNAS_CON_PRACTICA : COLUMNAS_SIN_PRACTICA
 
   return (
-    <div>
+    <div ref={panelRef}>
       {/* Accesos: notificaciones enviadas y reporte de fin de temporada (arriba a la derecha) */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '8px', margin: '0 0 12px' }}>
         <button onClick={() => navigate('/admin/notificaciones')}
