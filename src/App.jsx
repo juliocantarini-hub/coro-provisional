@@ -21,6 +21,7 @@ import Avisos          from './pages/avisos/Avisos'
 import Encuestas       from './pages/Encuestas'
 import { Blog, ArticuloDetalle } from './pages/blog/Blog'
 import Perfil          from './pages/perfil/Perfil' 
+import Ayuda from './pages/Ayuda'
 import MisCompaneros   from './pages/cantantes/MisCompaneros' 
 import MiAsistencia    from './pages/asistencia/MiAsistencia' 
 import AsistenciaAdmin from './pages/admin/AsistenciaAdmin'
@@ -91,6 +92,7 @@ export default function App() {
             <Route path="/asistencia" element={<RutaProtegida><ConLayout><MiAsistencia /></ConLayout></RutaProtegida>} />
             <Route path="/companeros" element={<RutaProtegida><ConLayout><MisCompaneros /></ConLayout></RutaProtegida>} />
             <Route path="/perfil" element={<RutaProtegida><ConLayout><Perfil /></ConLayout></RutaProtegida>} />
+            <Route path="/ayuda" element={<RutaProtegida><ConLayout><Ayuda /></ConLayout></RutaProtegida>} />
             <Route path="/temporada/:id" element={<RutaProtegida><ConLayout><MiTemporada /></ConLayout></RutaProtegida>} />
 
             <Route path="/admin" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><AdminDashboard /></ConLayout></RutaProtegida>} />

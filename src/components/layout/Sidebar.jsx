@@ -187,7 +187,6 @@ export default function Sidebar({ seccionAdmin, toggleAdmin, onNavegar, ancho = 
       window.removeEventListener('focus', alVolver)
     }
   }, [recargarEncuestas, recargarCuestionarios])
-  const [mostrarAyuda, setMostrarAyuda] = useState(false)
   const [zoom, setZoom] = useState(getZoom)
   const [padding, setPadding] = useState(() => getPadding(compacto))
 
@@ -341,20 +340,8 @@ export default function Sidebar({ seccionAdmin, toggleAdmin, onNavegar, ancho = 
 
         {/* Abajo fijo */}
         <div ref={refPie} style={{ flexShrink: 0, background: C.pie, borderTop: `1px solid ${C.linea}` }}>
-          {mostrarAyuda && (
-            <div style={{ margin: '10px 12px 4px', background: '#0F6E56', borderRadius: '10px', padding: '12px 14px', position: 'relative', border: '1px solid rgba(255,255,255,0.15)' }}>
-              <button onClick={() => setMostrarAyuda(false)} aria-label="Cerrar ayuda"
-                style={{ position: 'absolute', top: '6px', right: '8px', background: 'none', border: 'none', color: C.textoSuave, cursor: 'pointer', fontSize: '14px', lineHeight: 1 }}>
-                ✕
-              </button>
-              <div style={{ fontSize: '12px', color: '#FFFFFF', fontWeight: '600', marginBottom: '5px' }}>📲 Acceso directo</div>
-              <div style={{ fontSize: '12px', color: C.texto, lineHeight: '1.6' }}>
-                Si no elegiste instalar la app podés agregar un acceso directo en tu pantalla de inicio, tocá los <strong style={{ color: '#FFFFFF' }}>⋮</strong> de Chrome y elegí <strong style={{ color: '#FFFFFF' }}>"Agregar a pantalla de inicio"</strong>
-              </div>
-            </div>
-          )}
-          <button onClick={() => setMostrarAyuda(v => !v)}
-            style={{ width: '100%', minHeight: compacto ? '36px' : '44px', display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px 0 18px', border: 'none', background: 'none', cursor: 'pointer', fontSize: '14px', color: C.texto, textAlign: 'left' }}>
+          <button onClick={() => handleNavegar('/ayuda')}
+            style={{ width: '100%', minHeight: compacto ? '36px' : '44px', display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px 0 18px', border: 'none', background: location.pathname === '/ayuda' ? 'rgba(255,255,255,0.08)' : 'none', cursor: 'pointer', fontSize: '14px', color: location.pathname === '/ayuda' ? '#FFFFFF' : C.texto, textAlign: 'left', fontWeight: location.pathname === '/ayuda' ? 600 : 400 }}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill={C.textoSuave} aria-hidden="true"><path d={ICONOS.ayuda} /></svg>
             Ayuda
           </button>

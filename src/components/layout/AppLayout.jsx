@@ -13,6 +13,8 @@ import { tocarTin, prepararTin } from '../../lib/tin'
 import { useCargarEstadoApp, EstadoAppProvider, rutaPermitidaEnReceso } from '../../hooks/useEstadoApp'
 import PantallaMantenimiento from '../estado/PantallaMantenimiento'
 import BannerEstadoApp from '../estado/BannerEstadoApp'
+import RecorridoBienvenida from '../ayuda/RecorridoBienvenida'
+import { capituloDeRuta } from '../../lib/ayuda'
 
 function useEsMovil() {
   const [esMovil, setEsMovil] = useState(window.innerWidth <= 768)
@@ -59,6 +61,35 @@ export default function AppLayout({ children }) {
     const resto = params.toString()
     navigate(location.pathname + (resto ? '?' + resto : '') + location.hash, { replace: true })
   }, [location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Recorrido de bienvenida: se abre solo la primera vez que entra alguien nuevo,
+  // y cuando se pide desde Ayuda ("Recorrido de bienvenida").
+  const [recorrido, setRecorrido] = useState(null)
+  useEffect(() => {
+    const abrir = (e) => setRecorrido(e.detail === 'direccion' ? 'direccion' : 'cantante')
+    window.addEventListener('corum:recorrido', abrir)
+    return () => window.removeEventListener('corum:recorrido', abrir)
+  }, [])
+  useEffect(() => {
+    if (!perfil?.id || estadoApp.cargando || estadoApp.modo !== 'normal') return
+    if (perfil.estado && perfil.estado !== 'activo' && !esDireccion) return
+    const clave = 'corum_recorrido_v1_' + perfil.id
+    try { if (localStorage.getItem(clave)) return } catch { return }
+    const creado = perfil.creado_en ? new Date(perfil.creado_en).getTime() : 0
+    const nuevo = !perfil.ultimo_acceso || (creado && Date.now() - creado < 30 * 86400000)
+    if (nuevo) setRecorrido(esDireccion ? 'direccion' : 'cantante')
+    else try { localStorage.setItem(clave, '1') } catch { /* sin almacenamiento */ }
+  }, [perfil?.id, estadoApp.cargando, estadoApp.modo]) // eslint-disable-line react-hooks/exhaustive-deps
+  function cerrarRecorrido() {
+    try { if (perfil?.id) localStorage.setItem('corum_recorrido_v1_' + perfil.id, '1') } catch { /* sin almacenamiento */ }
+    setRecorrido(null)
+  }
+  // Botón "?": abre la ayuda de la pantalla en la que estás
+  function abrirAyuda() {
+    const id = capituloDeRuta(location.pathname, esDireccion)
+    navigate(id ? `/ayuda?capitulo=${id}` : '/ayuda')
+  }
+  const enAyuda = location.pathname === '/ayuda'
 
   // Receso: el cantante que entra a una pantalla cerrada vuelve a Inicio
   useEffect(() => {
@@ -203,6 +234,12 @@ export default function AppLayout({ children }) {
                 {seccion ? `${lado} · ${seccion}` : lado}
               </div>
             </div>
+            {!enAyuda && (
+              <button onClick={abrirAyuda} aria-label="Ayuda de esta pantalla"
+                style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ width: '24px', height: '24px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.85)', color: '#FFFFFF', fontSize: '13px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>?</span>
+              </button>
+            )}
             {(esDireccion || estadoApp.modo !== 'receso' || (estadoApp.estado?.secciones || []).includes('avisos')) && <button onClick={() => { setSeccionAdmin(false); navigate('/avisos') }}
               aria-label={noLeidos > 0 ? `Avisos, ${noLeidos} sin leer` : 'Avisos'}
               style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
@@ -220,6 +257,14 @@ export default function AppLayout({ children }) {
           </div>
         </header>
       )}
+
+      {!esMovil && !enAyuda && (
+        <button onClick={abrirAyuda} aria-label="Ayuda de esta pantalla" title="Ayuda de esta pantalla"
+          style={{ position: 'fixed', right: '22px', bottom: '22px', zIndex: 35, width: '44px', height: '44px', borderRadius: '50%', border: 'none', background: '#0F6E56', color: '#FFFFFF', fontSize: '19px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,0.18)' }}>
+          ?
+        </button>
+      )}
+      {recorrido && <RecorridoBienvenida tipo={recorrido} nombre={perfil?.nombre?.split(' ')[0]} onCerrar={cerrarRecorrido} />}
 
       {/* En receso no salen los mensajes de cada pantalla (dedicación, ausencia...) */}
       <MensajeSorpresa key={mensajeSeccion?.tipo} mensaje={estadoApp.modo === 'receso' ? null : mensajeSeccion} onCerrar={cerrarMensajeSeccion} />

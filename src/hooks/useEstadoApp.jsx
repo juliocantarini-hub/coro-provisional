@@ -25,7 +25,7 @@ export const SECCIONES_RECESO = [
   { clave: 'asistencia',    label: 'Mi asistencia',  ruta: '/asistencia',    emoji: '✅' },
 ]
 // Siempre a mano, aun en receso
-const RUTAS_SIEMPRE = ['/perfil', '/temporada']
+const RUTAS_SIEMPRE = ['/perfil', '/temporada', '/ayuda']
 
 export const TEXTOS_POR_DEFECTO = {
   titulo_receso: '¡Felices vacaciones!',
