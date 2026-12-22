@@ -232,7 +232,7 @@ export default function AppLayout({ children }) {
         padding: esMovil ? 'calc(72px + env(safe-area-inset-top, 0px)) 16px 24px' : '28px 32px',
         flex: 1, minWidth: 0, minHeight: '100vh', width: esMovil ? '100%' : 'auto', zoom: zoom,
       }}>
-        {esDireccion && !['/admin', '/admin/estado-app'].includes(location.pathname) && <BannerEstadoApp estado={estadoApp.estado} modo={estadoApp.modo} />}
+        {esDireccion && !['/admin', '/admin/estado-app'].includes(location.pathname) && <BannerEstadoApp estado={estadoApp.estado} modo={estadoApp.modo} vistaCantante={!location.pathname.startsWith('/admin')} />}
         {children}
       </main>
     </div>

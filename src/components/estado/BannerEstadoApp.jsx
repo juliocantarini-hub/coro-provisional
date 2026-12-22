@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { SECCIONES_RECESO, fechaLarga } from '../../hooks/useEstadoApp'
 
 // Franja para la dirección cuando la app no está en modo normal
-export default function BannerEstadoApp({ estado, modo }) {
+export default function BannerEstadoApp({ estado, modo, vistaCantante = false }) {
   const navigate = useNavigate()
   if (modo === 'normal') return null
   const receso = modo === 'receso'
@@ -16,7 +16,9 @@ export default function BannerEstadoApp({ estado, modo }) {
     }}>
       <span style={{ flex: 1, minWidth: '200px', lineHeight: 1.45 }}>
         {receso
-          ? <>☀️ <b>App en receso</b>{estado?.regreso ? <> hasta el {fechaLarga(estado.regreso).toLowerCase()}</> : null}. Los cantantes ven: {ven.join(', ')}.</>
+          ? (vistaCantante
+            ? <>☀️ <b>Vista de cantante en receso:</b> ves lo mismo que ellos. Para el resto de la app, pasá a Admin.</>
+            : <>☀️ <b>App en receso</b>{estado?.regreso ? <> hasta el {fechaLarga(estado.regreso).toLowerCase()}</> : null}. Los cantantes ven: {ven.join(', ')}.</>)
           : <>🛠️ <b>App en mantenimiento.</b> Los cantantes solo ven el cartel; vos seguís usando todo.</>}
       </span>
       <button onClick={() => navigate('/admin/estado-app')}

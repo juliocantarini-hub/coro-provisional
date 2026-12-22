@@ -247,7 +247,8 @@ export default function Sidebar({ seccionAdmin, toggleAdmin, onNavegar, ancho = 
   const puedeAdmin = esAdmin || esDirector
   const esMenuAdmin = seccionAdmin && puedeAdmin
   const estadoApp = useEstadoApp()
-  const enReceso = !puedeAdmin && estadoApp.modo === 'receso'
+  // En receso, el menú Cantante es el mismo para todos (la dirección ve lo que ven los cantantes)
+  const enReceso = !esMenuAdmin && estadoApp.modo === 'receso'
   const grupos = esMenuAdmin ? NAV_ADMIN : !enReceso ? NAV_CANTANTE
     : NAV_CANTANTE.map(g => ({ ...g, items: g.items.filter(it => rutaPermitidaEnReceso(it.ruta, estadoApp.estado?.secciones || [])) }))
         .filter(g => g.items.length)

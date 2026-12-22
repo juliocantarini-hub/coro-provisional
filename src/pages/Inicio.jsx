@@ -83,8 +83,9 @@ export default function Inicio() {
     }
   }, [])
 
-  // Receso: el cantante ve la tarjeta del receso y lo que quedó abierto
-  if (enReceso && !esDirector) {
+  // Receso: el cantante ve la tarjeta del receso y lo que quedó abierto.
+  // La dirección, en la vista Cantante, ve exactamente lo mismo.
+  if (enReceso) {
     const abiertas = estadoApp?.secciones || []
     return (
       <div>
@@ -100,9 +101,6 @@ export default function Inicio() {
 
   return (
     <div>
-      {/* Receso: la dirección ve arriba cómo lo ven los cantantes */}
-      {enReceso && esDirector && <TarjetaReceso estado={estadoApp} nombre={perfil?.nombre?.split(' ')[0]} diasEntrenados={diasDesafio} />}
-
       {/* MisPagos arriba — solo si hay alerta (después del día 15 con cuota pendiente).
           No se muestra a directores/admins, que no abonan cuota. */}
       {!esDirector && <MisPagos posicion="arriba" />}
