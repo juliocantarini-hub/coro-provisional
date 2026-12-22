@@ -76,7 +76,6 @@ export default function AdminDashboard() {
 
       <MensajeSorpresa mensaje={mensajeSorpresa} onCerrar={cerrarSorpresa} />
 
-      <EstadoAppAcceso onClick={() => navigate('/admin/estado-app')} />
 
       {cargando ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
@@ -145,6 +144,11 @@ export default function AdminDashboard() {
 
         {/* Resumen financiero del mes — cuota + colectas activas */}
         <ResumenFinanciero />
+      </div>
+
+      {/* Estado de la app: normal, receso o mantenimiento */}
+      <div style={{ marginTop: '24px' }}>
+        <EstadoAppAcceso onClick={() => navigate('/admin/estado-app')} />
       </div>
     </div>
   )

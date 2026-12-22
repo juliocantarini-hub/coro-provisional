@@ -1,9 +1,35 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
+import { getCoroActual } from '../../lib/coro'
 import { SECCIONES_RECESO, TEXTOS_POR_DEFECTO, diasHasta, fechaLarga } from '../../hooks/useEstadoApp'
 
 // Tarjeta del receso en Inicio: mensaje de la dirección, cuenta regresiva hasta la
 // vuelta, desafío de entrenamiento y accesos a lo que queda abierto.
 // "vistaPrevia" la usa la pantalla de la dirección para mostrar cómo se verá.
+
+// Quiénes cumplen años hoy (en receso, Mis compañeros puede estar cerrada)
+function useCumplesHoy(activo) {
+  const [nombres, setNombres] = useState([])
+  useEffect(() => {
+    if (!activo) return
+    let vivo = true
+    ;(async () => {
+      const coro = await getCoroActual()
+      let q = supabase.from('perfiles').select('nombre, fecha_nacimiento').eq('estado', 'activo').not('fecha_nacimiento', 'is', null)
+      if (coro) q = q.eq('coro_id', coro.id)
+      const { data } = await q
+      const hoy = new Date()
+      const lista = (data || []).filter(p => {
+        const [, m, d] = String(p.fecha_nacimiento).slice(0, 10).split('-').map(Number)
+        return m === hoy.getMonth() + 1 && d === hoy.getDate()
+      }).map(p => p.nombre)
+      if (vivo) setNombres(lista)
+    })()
+    return () => { vivo = false }
+  }, [activo])
+  return nombres
+}
 export default function TarjetaReceso({ estado, nombre, diasEntrenados = 0, vistaPrevia = false }) {
   const navigate = useNavigate()
   const ir = (ruta) => { if (!vistaPrevia) navigate(ruta) }
@@ -14,6 +40,7 @@ export default function TarjetaReceso({ estado, nombre, diasEntrenados = 0, vist
   const hecho = Math.min(diasEntrenados, meta)
   const pct = meta ? Math.round((hecho / meta) * 100) : 0
   const secciones = SECCIONES_RECESO.filter(s => (estado?.secciones || []).includes(s.clave))
+  const cumples = useCumplesHoy(!vistaPrevia)
 
   return (
     <div style={{ marginBottom: '20px' }}>
@@ -45,6 +72,16 @@ export default function TarjetaReceso({ estado, nombre, diasEntrenados = 0, vist
           </div>
         )}
       </div>
+
+      {cumples.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '12px', background: '#FAECE7', border: '1px solid #F3C9B8', borderRadius: '14px', padding: '12px 16px' }}>
+          <span style={{ fontSize: '26px' }} aria-hidden="true">🎂</span>
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: 600, color: '#8A3A1D' }}>¡Hoy cumple{cumples.length > 1 ? 'n' : ''} años!</div>
+            <div style={{ fontSize: '14px', color: '#5F2A16' }}>{cumples.join(', ')}</div>
+          </div>
+        </div>
+      )}
 
       {meta > 0 && (
         <button onClick={() => ir('/entrenamiento')}
