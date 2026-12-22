@@ -13,6 +13,9 @@ import MensajeSorpresa from '../components/MensajeSorpresa'
 import { useMensajeSorpresa } from '../hooks/useMensajeSorpresa'
 import { AvisoTemporada, TarjetaTemporada } from '../components/temporada/AvisoTemporada'
 import { useMisTemporadas, seDestacaHoy, avisoYaMostrado, marcarAvisoMostrado } from '../hooks/useReporteTemporada'
+import { useEstadoApp } from '../hooks/useEstadoApp'
+import { useMiDesafio } from '../hooks/useDesafioReceso'
+import TarjetaReceso from '../components/estado/TarjetaReceso'
 
 function useMovil() {
   const [movil, setMovil] = useState(window.innerWidth <= 768)
@@ -37,7 +40,12 @@ export default function Inicio() {
   const { obras }   = useObras()
   const { avisos, noLeidos } = useAvisos()
   const { articulos } = useArticulos({ limite: 3 })
-  const { mensaje: mensajeSorpresa, cerrar: cerrarSorpresa } = useMensajeSorpresa(perfil, eventos, cargandoEventos)
+  const { estado: estadoApp, modo: modoApp, cargando: cargandoEstadoApp } = useEstadoApp()
+  const enReceso = modoApp === 'receso'
+  const { dias: diasDesafio, diasSinEntrenar, cargando: cargandoDesafio } = useMiDesafio(estadoApp?.desde, enReceso)
+  const recesoSorpresa = esDirector ? null
+    : { activo: enReceso, desde: estadoApp?.desde, diasSinEntrenar, cargando: cargandoEstadoApp || (enReceso && cargandoDesafio) }
+  const { mensaje: mensajeSorpresa, cerrar: cerrarSorpresa } = useMensajeSorpresa(perfil, eventos, cargandoEventos, recesoSorpresa)
   const movil = useMovil()
 
   // Reporte de fin de temporada: el más reciente publicado para este cantante
@@ -75,8 +83,26 @@ export default function Inicio() {
     }
   }, [])
 
+  // Receso: el cantante ve la tarjeta del receso y lo que quedó abierto
+  if (enReceso && !esDirector) {
+    const abiertas = estadoApp?.secciones || []
+    return (
+      <div>
+        {mostrarAvisoTemporada && <AvisoTemporada reporte={temporadaActual} onVer={verTemporada} onCerrar={cerrarAvisoTemporada} />}
+        <TarjetaReceso estado={estadoApp} nombre={perfil?.nombre?.split(' ')[0]} diasEntrenados={diasDesafio} />
+        <MensajeSorpresa mensaje={mostrarAvisoTemporada ? null : mensajeSorpresa} onCerrar={cerrarSorpresa} />
+        {temporadaActual && <TarjetaTemporada reporte={temporadaActual} onVer={verTemporada} />}
+        {abiertas.includes('encuestas') && <CuestionarioPendienteInicio />}
+        {abiertas.includes('encuestas') && <EncuestaDashboard esAdmin={false} />}
+      </div>
+    )
+  }
+
   return (
     <div>
+      {/* Receso: la dirección ve arriba cómo lo ven los cantantes */}
+      {enReceso && esDirector && <TarjetaReceso estado={estadoApp} nombre={perfil?.nombre?.split(' ')[0]} diasEntrenados={diasDesafio} />}
+
       {/* MisPagos arriba — solo si hay alerta (después del día 15 con cuota pendiente).
           No se muestra a directores/admins, que no abonan cuota. */}
       {!esDirector && <MisPagos posicion="arriba" />}

@@ -16,6 +16,25 @@ import TeoriaEntrenamiento from '../../components/teoria/TeoriaEntrenamiento'
 import { useTeoriaProgreso } from '../../hooks/useTeoriaProgreso'
 import { COLOR_TEORIA, FONDO_TEORIA } from '../../lib/teoria'
 import { MOSTRAR_PRACTICA_AUDITIVA, MOSTRAR_DICTADO_RITMICO } from '../../lib/funcionesEntrenamiento'
+import { useEstadoApp } from '../../hooks/useEstadoApp'
+import { useMiDesafio } from '../../hooks/useDesafioReceso'
+
+// Receso con desafío: cuántos días lleva
+function DesafioChip() {
+  const { estado, modo } = useEstadoApp()
+  const activo = modo === 'receso' && !!estado?.desafio_dias
+  const { dias, cargando } = useMiDesafio(estado?.desde, activo)
+  if (!activo || cargando) return null
+  const ok = dias >= estado.desafio_dias
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: ok ? '#E1F5EE' : '#FBF3DF', border: `1px solid ${ok ? '#9FE1CB' : '#E8DBAE'}`, borderRadius: '20px', padding: '5px 12px' }}>
+      <span style={{ fontSize: '15px' }}>{ok ? '🏆' : '🎯'}</span>
+      <span style={{ fontSize: '13px', fontWeight: '600', color: ok ? '#0F6E56' : '#8A6D1D' }}>
+        Desafío del receso: {Math.min(dias, estado.desafio_dias)}/{estado.desafio_dias} días
+      </span>
+    </div>
+  )
+}
 
 function useEsMovil() {
   const [esMovil, setEsMovil] = useState(window.innerWidth <= 768)
@@ -206,6 +225,7 @@ export default function Entrenamiento() {
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {!seccion && <DesafioChip />}
           {!seccion && ejerciciosHoy > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#FBF3DF', border: '1px solid #E8DBAE', borderRadius: '20px', padding: '5px 12px' }}>
               <span style={{ fontSize: '16px' }}>⭐</span>

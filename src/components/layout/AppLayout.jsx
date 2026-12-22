@@ -10,6 +10,9 @@ import { useRegistrarActividad } from '../../hooks/useActividad'
 import { useMensajeSeccion } from '../../hooks/useMensajeSeccion'
 import MensajeSorpresa from '../MensajeSorpresa'
 import { tocarTin, prepararTin } from '../../lib/tin'
+import { useCargarEstadoApp, EstadoAppProvider, rutaPermitidaEnReceso } from '../../hooks/useEstadoApp'
+import PantallaMantenimiento from '../estado/PantallaMantenimiento'
+import BannerEstadoApp from '../estado/BannerEstadoApp'
 
 function useEsMovil() {
   const [esMovil, setEsMovil] = useState(window.innerWidth <= 768)
@@ -38,7 +41,9 @@ export default function AppLayout({ children }) {
   )
   const [zoom, setZoom] = useState(getZoom)
   const [user, setUser] = useState(null)
-  const { perfil } = useAuth()
+  const { perfil, cerrarSesion } = useAuth()
+  const estadoApp = useCargarEstadoApp()
+  const esDireccion = perfil?.rol === 'admin' || perfil?.rol === 'director'
   const { avisos, noLeidos, recargar: recargarAvisos } = useAvisos()
   const [sacudir, setSacudir] = useState(false)
 
@@ -54,6 +59,12 @@ export default function AppLayout({ children }) {
     const resto = params.toString()
     navigate(location.pathname + (resto ? '?' + resto : '') + location.hash, { replace: true })
   }, [location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Receso: el cantante que entra a una pantalla cerrada vuelve a Inicio
+  useEffect(() => {
+    if (!perfil || esDireccion || estadoApp.modo !== 'receso') return
+    if (!rutaPermitidaEnReceso(location.pathname, estadoApp.estado?.secciones || [])) navigate('/', { replace: true })
+  }, [location.pathname, estadoApp.modo, perfil]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Aviso nuevo sin leer: suena un "tin" y la campanita se sacude.
   // Una sola vez por aviso (se recuerda el último que ya alertó, en este navegador).
@@ -134,9 +145,15 @@ export default function AppLayout({ children }) {
   }
 
   const esAdmin = location.pathname.startsWith('/admin')
+
+  // Mantenimiento: el cantante solo ve el cartel
+  if (perfil && !esDireccion && estadoApp.modo === 'mantenimiento') {
+    return <PantallaMantenimiento estado={estadoApp.estado} onReintentar={estadoApp.recargar} onSalir={cerrarSesion} />
+  }
   const seccionAdminEfectiva = seccionAdmin
 
   return (
+    <EstadoAppProvider value={estadoApp}>
     <div style={{ display: 'flex', minHeight: '100vh', background: '#F1EFE8' }}>
 
       {esMovil && abierto && (
@@ -186,7 +203,7 @@ export default function AppLayout({ children }) {
                 {seccion ? `${lado} · ${seccion}` : lado}
               </div>
             </div>
-            <button onClick={() => { setSeccionAdmin(false); navigate('/avisos') }}
+            {(esDireccion || estadoApp.modo !== 'receso' || (estadoApp.estado?.secciones || []).includes('avisos')) && <button onClick={() => { setSeccionAdmin(false); navigate('/avisos') }}
               aria-label={noLeidos > 0 ? `Avisos, ${noLeidos} sin leer` : 'Avisos'}
               style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
               <style>{`@keyframes corumCampana{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}`}</style>
@@ -199,12 +216,13 @@ export default function AppLayout({ children }) {
                   {noLeidos > 9 ? '9+' : noLeidos}
                 </span>
               )}
-            </button>
+            </button>}
           </div>
         </header>
       )}
 
-      <MensajeSorpresa key={mensajeSeccion?.tipo} mensaje={mensajeSeccion} onCerrar={cerrarMensajeSeccion} />
+      {/* En receso no salen los mensajes de cada pantalla (dedicación, ausencia...) */}
+      <MensajeSorpresa key={mensajeSeccion?.tipo} mensaje={estadoApp.modo === 'receso' ? null : mensajeSeccion} onCerrar={cerrarMensajeSeccion} />
 
       <main style={{
         marginLeft: esMovil ? 0 : '232px',
@@ -214,8 +232,10 @@ export default function AppLayout({ children }) {
         padding: esMovil ? 'calc(72px + env(safe-area-inset-top, 0px)) 16px 24px' : '28px 32px',
         flex: 1, minWidth: 0, minHeight: '100vh', width: esMovil ? '100%' : 'auto', zoom: zoom,
       }}>
+        {esDireccion && !['/admin', '/admin/estado-app'].includes(location.pathname) && <BannerEstadoApp estado={estadoApp.estado} modo={estadoApp.modo} />}
         {children}
       </main>
     </div>
+    </EstadoAppProvider>
   )
 }

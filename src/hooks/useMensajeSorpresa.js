@@ -119,7 +119,25 @@ function yaMostradoHoy(perfilId, tipo) {
   return leer('localStorage', CLAVE_DIA + perfilId) === `${fechaLocal()}|${tipo}`
 }
 
-function decidir(perfil, est, eventos) {
+// Receso: "recesoInicio" una sola vez por receso; "recesoEntrenar" a quien hace 7 días o más
+// que no entrena, como mucho cada 3 días.
+const CLAVE_RECESO = 'corum_receso_sorpresa_'
+function candidatosReceso(perfil, receso) {
+  const visto = leer('localStorage', CLAVE_RECESO + perfil.id) || {}
+  const lista = []
+  if (visto.inicio !== receso.desde) lista.push('recesoInicio')
+  const hace = visto.entrenar ? (Date.now() - new Date(visto.entrenar).getTime()) / 86400000 : 99
+  if (receso.diasSinEntrenar !== null && receso.diasSinEntrenar >= 7 && hace >= 3) lista.push('recesoEntrenar')
+  return lista
+}
+function anotarReceso(perfil, receso, tipo) {
+  const visto = leer('localStorage', CLAVE_RECESO + perfil.id) || {}
+  if (tipo === 'recesoInicio') visto.inicio = receso.desde
+  if (tipo === 'recesoEntrenar') visto.entrenar = new Date().toISOString()
+  guardar('localStorage', CLAVE_RECESO + perfil.id, visto)
+}
+
+function decidir(perfil, est, eventos, receso = null) {
   // Si en esta visita ya se mostró un mensaje (por ejemplo el de otra pantalla), no se suma otro
   if (mostradosEnSesion(est) >= MAX_MENSAJES_POR_SESION) {
     est.decidido = { tipo: null, idx: 0 }
@@ -132,13 +150,18 @@ function decidir(perfil, est, eventos) {
   if (esCumple(perfil)) candidatos.push('cumple')
   const especial = diaEspecialHoy()
   if (especial) candidatos.push(especial)
-  if (eventoDeHoy(eventos, 'concierto')) candidatos.push('concierto')
-  if (est.ausencia) candidatos.push(est.ausencia)
-  if (eventoDeHoy(eventos, 'ensayo')) candidatos.push('ensayo')
+  if (receso?.activo) {
+    candidatos.push(...candidatosReceso(perfil, receso))
+  } else {
+    if (eventoDeHoy(eventos, 'concierto')) candidatos.push('concierto')
+    if (est.ausencia) candidatos.push(est.ausencia)
+    if (eventoDeHoy(eventos, 'ensayo')) candidatos.push('ensayo')
+  }
 
   // Los mensajes "del día" se muestran una sola vez por día
   const tipo = candidatos.find(t => !TIPOS_DEL_DIA.includes(t) || !yaMostradoHoy(perfil.id, t)) || null
 
+  if (tipo && receso?.activo && tipo.startsWith('receso')) anotarReceso(perfil, receso, tipo)
   if (tipo && TIPOS_DEL_DIA.includes(tipo)) {
     guardar('localStorage', CLAVE_DIA + perfil.id, `${fechaLocal()}|${tipo}`)
   }
@@ -157,7 +180,7 @@ function leerPreview() {
   } catch { return null }
 }
 
-export function useMensajeSorpresa(perfil, eventos, cargandoEventos) {
+export function useMensajeSorpresa(perfil, eventos, cargandoEventos, receso = null) {
   const [cerradoLocal, setCerradoLocal] = useState(false)
   const preview = useMemo(leerPreview, [])
   const idxPreview = useMemo(() => (preview ? indiceAlAzar(preview) : 0), [preview])
@@ -182,7 +205,7 @@ export function useMensajeSorpresa(perfil, eventos, cargandoEventos) {
     idx = idxPreview
   } else if (est && !est.cerrado) {
     // Esperamos a tener los eventos para no mostrar un mensaje y cambiarlo enseguida
-    const decidido = est.decidido || (cargandoEventos ? null : decidir(perfil, est, eventos))
+    const decidido = est.decidido || (cargandoEventos || receso?.cargando ? null : decidir(perfil, est, eventos, receso))
     if (decidido?.tipo) {
       tipo = decidido.tipo
       idx = decidido.idx
@@ -195,7 +218,7 @@ export function useMensajeSorpresa(perfil, eventos, cargandoEventos) {
   const hora = evento ? formatHora(evento.fecha_inicio) : (preview ? '19:00' : '')
 
   return {
-    mensaje: { tipo, emoji: MENSAJES[tipo].emoji, texto: armarTexto(tipo, idx, { nombre, hora }) },
+    mensaje: { tipo, emoji: MENSAJES[tipo].emoji, texto: armarTexto(tipo, idx, { nombre, hora, dias: receso?.diasSinEntrenar ?? (preview ? 9 : '') }) },
     cerrar,
   }
 }

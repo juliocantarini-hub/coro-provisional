@@ -18,6 +18,26 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const MENSAJES = {
+  // Receso: primera vez que entra después de que empezó el receso
+  recesoInicio: {
+    emoji: '☀️',
+    textos: [
+      '¡Arrancó el receso, {nombre}! Descansá, pero no te olvides de la voz: Entrenamiento te espera.',
+      'Vacaciones de coro, {nombre}. Unos minutos de Entrenamiento por semana y volvés en forma.',
+      '¡A descansar, {nombre}! Y si tenés ganas de cantar, Entrenamiento está abierto.',
+    ],
+  },
+
+  // Receso: hace 7 días o más que no entrena ({dias} = días sin entrenar)
+  recesoEntrenar: {
+    emoji: '🎙️',
+    textos: [
+      '¡Hace {dias} días que no entrenás, {nombre}! El verano también se canta 🎶',
+      '{nombre}, tu voz te extraña: hace {dias} días que no pasás por Entrenamiento.',
+      'Cinco minutos de vocalización y listo, {nombre}. ¿Arrancamos?',
+    ],
+  },
+
   // Primera vez que entra a la app
   primera: {
     emoji: '🎶',
@@ -198,12 +218,13 @@ export function eventoDeHoy(eventos, tipo, ahora = new Date()) {
   )
 }
 
-export function armarTexto(tipo, idx, { nombre, hora } = {}) {
+export function armarTexto(tipo, idx, { nombre, hora, dias } = {}) {
   const lista = MENSAJES[tipo]?.textos
   if (!lista?.length) return ''
   return lista[idx % lista.length]
     .replaceAll('{nombre}', nombre || 'coralista')
     .replaceAll('{hora}', hora || '')
+    .replaceAll('{dias}', dias ?? '')
 }
 
 export function indiceAlAzar(tipo) {

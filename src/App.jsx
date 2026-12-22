@@ -27,6 +27,7 @@ import AsistenciaAdmin from './pages/admin/AsistenciaAdmin'
 
 // Admin
 import AdminDashboard  from './pages/admin/AdminDashboard'
+import EstadoAppAdmin from './pages/admin/EstadoAppAdmin'
 import Usuarios        from './pages/admin/Usuarios'
 import ObrasLista      from './pages/admin/ObrasLista'
 import ObraForm        from './pages/admin/ObraForm'
@@ -93,6 +94,7 @@ export default function App() {
             <Route path="/temporada/:id" element={<RutaProtegida><ConLayout><MiTemporada /></ConLayout></RutaProtegida>} />
 
             <Route path="/admin" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><AdminDashboard /></ConLayout></RutaProtegida>} />
+            <Route path="/admin/estado-app" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><EstadoAppAdmin /></ConLayout></RutaProtegida>} />
             <Route path="/admin/usuarios" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><Usuarios /></ConLayout></RutaProtegida>} />
             <Route path="/admin/cantantes/nuevo" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><CrearCantante /></ConLayout></RutaProtegida>} />
             <Route path="/admin/obras" element={<RutaProtegida rolesPermitidos={['admin','director']}><ConLayout><ObrasLista /></ConLayout></RutaProtegida>} />

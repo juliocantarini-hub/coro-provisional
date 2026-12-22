@@ -5,6 +5,7 @@ import { useAvisos } from '../../hooks/useAvisos'
 import { usePresencia } from '../../hooks/usePresencia'
 import { useEncuestasActivas } from '../../hooks/useEncuestas'
 import { useCuestionariosPendientes } from '../../hooks/useCuestionarios'
+import { useEstadoApp, rutaPermitidaEnReceso } from '../../hooks/useEstadoApp'
 
 // Menú agrupado por tema (modelo "lista con secciones"): cada grupo tiene un título
 // chico arriba; el primero va sin título.
@@ -245,7 +246,11 @@ export default function Sidebar({ seccionAdmin, toggleAdmin, onNavegar, ancho = 
 
   const puedeAdmin = esAdmin || esDirector
   const esMenuAdmin = seccionAdmin && puedeAdmin
-  const grupos = esMenuAdmin ? NAV_ADMIN : NAV_CANTANTE
+  const estadoApp = useEstadoApp()
+  const enReceso = !puedeAdmin && estadoApp.modo === 'receso'
+  const grupos = esMenuAdmin ? NAV_ADMIN : !enReceso ? NAV_CANTANTE
+    : NAV_CANTANTE.map(g => ({ ...g, items: g.items.filter(it => rutaPermitidaEnReceso(it.ruta, estadoApp.estado?.secciones || [])) }))
+        .filter(g => g.items.length)
   const cantidadActivos = activos.length
   const nombre = perfil?.nombre?.split(' ')[0] || '—'
   const rol = perfil?.rol === 'director' ? 'Director' : perfil?.rol === 'admin' ? 'Admin' : (perfil?.voz || 'Cantante')
