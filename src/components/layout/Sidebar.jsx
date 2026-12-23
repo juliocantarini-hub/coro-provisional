@@ -6,7 +6,6 @@ import { usePresencia } from '../../hooks/usePresencia'
 import { useEncuestasActivas } from '../../hooks/useEncuestas'
 import { useCuestionariosPendientes } from '../../hooks/useCuestionarios'
 import { useEstadoApp, rutaPermitidaEnReceso } from '../../hooks/useEstadoApp'
-import { capituloDeRuta } from '../../lib/ayuda'
 
 // Menú agrupado por tema (modelo "lista con secciones"): cada grupo tiene un título
 // chico arriba; el primero va sin título.
@@ -341,8 +340,7 @@ export default function Sidebar({ seccionAdmin, toggleAdmin, onNavegar, ancho = 
 
         {/* Abajo fijo */}
         <div ref={refPie} style={{ flexShrink: 0, background: C.pie, borderTop: `1px solid ${C.linea}` }}>
-          {/* Abre la ayuda de la pantalla en la que estás (en el celular no hay botón "?" arriba) */}
-          <button onClick={() => { const id = location.pathname === '/ayuda' ? null : capituloDeRuta(location.pathname, puedeAdmin); handleNavegar(id ? `/ayuda?capitulo=${id}` : '/ayuda') }}
+          <button onClick={() => handleNavegar('/ayuda')}
             style={{ width: '100%', minHeight: compacto ? '36px' : '44px', display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px 0 18px', border: 'none', background: location.pathname === '/ayuda' ? 'rgba(255,255,255,0.08)' : 'none', cursor: 'pointer', fontSize: '14px', color: location.pathname === '/ayuda' ? '#FFFFFF' : C.texto, textAlign: 'left', fontWeight: location.pathname === '/ayuda' ? 600 : 400 }}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill={C.textoSuave} aria-hidden="true"><path d={ICONOS.ayuda} /></svg>
             Ayuda
