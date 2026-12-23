@@ -234,12 +234,6 @@ export default function AppLayout({ children }) {
                 {seccion ? `${lado} · ${seccion}` : lado}
               </div>
             </div>
-            {!enAyuda && (
-              <button onClick={abrirAyuda} aria-label="Ayuda de esta pantalla"
-                style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <span style={{ width: '24px', height: '24px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.85)', color: '#FFFFFF', fontSize: '13px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>?</span>
-              </button>
-            )}
             {(esDireccion || estadoApp.modo !== 'receso' || (estadoApp.estado?.secciones || []).includes('avisos')) && <button onClick={() => { setSeccionAdmin(false); navigate('/avisos') }}
               aria-label={noLeidos > 0 ? `Avisos, ${noLeidos} sin leer` : 'Avisos'}
               style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>

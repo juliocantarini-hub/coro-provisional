@@ -31,7 +31,7 @@ export const CAPITULOS_CANTANTE = [
       ] },
       { sub: 'El menú' },
       'En la computadora el menú está siempre a la izquierda. En el celular se abre con el botón **☰** de arriba a la izquierda. Está ordenado en dos grupos: **Mi coro** (repertorio, entrenamiento, calendario, avisos, encuestas y textos) y **Yo** (tu asistencia, tus compañeros y tu perfil).',
-      { nota: 'Arriba de cada pantalla, el botón **?** abre la ayuda de esa sección.' },
+      { nota: 'El botón **Ayuda** del menú (o el **?** de abajo a la derecha, en la compu) abre la ayuda de la pantalla en la que estás.' },
     ],
   },
   {
@@ -484,13 +484,13 @@ export const RECORRIDO_CANTANTE = [
   { emoji: '🎵', titulo: 'Repertorio', texto: 'Las obras del coro con su partitura y el audio de tu voz (marcado con ★). Marcá cómo vas con cada una.' },
   { emoji: '🎙️', titulo: 'Entrenamiento', texto: 'Ejercicios de técnica vocal, afinación con informe, ritmo y lecciones para entender la partitura.' },
   { emoji: '📅', titulo: 'Calendario y avisos', texto: 'Los ensayos y conciertos, con un toque para confirmar si vas. Y los comunicados de la dirección, siempre a mano.' },
-  { emoji: '🔔', titulo: 'Activá las notificaciones', texto: 'Desde Mi perfil, para enterarte de lo nuevo sin abrir la app. Y si tenés dudas, el botón ? te explica cada pantalla.' },
+  { emoji: '🔔', titulo: 'Activá las notificaciones', texto: 'Desde Mi perfil, para enterarte de lo nuevo sin abrir la app. Y si tenés dudas, el botón Ayuda del menú te explica la pantalla en la que estás.' },
 ]
 export const RECORRIDO_DIRECCION = [
   { emoji: '🎛️', titulo: '¡Hola, {nombre}!', texto: 'Este es el panel de {coro}. Desde acá cargás el contenido y seguís al coro.' },
   { emoji: '➕', titulo: 'Cargá el contenido', texto: 'Obras con sus audios, eventos, avisos (con encuestas o cuestionarios) y textos. Al publicar, al coro le llega una notificación.' },
   { emoji: '📈', titulo: 'Seguí al coro', texto: 'Asistencia, estudio, entrenamiento, estadística de uso y notificaciones enviadas, cada uno con su pantalla.' },
-  { emoji: '👀', titulo: 'Mirá lo que ven ellos', texto: 'Con el selector Cantante / Admin ves la app como la ve el coro. Y el botón ? explica cada pantalla.' },
+  { emoji: '👀', titulo: 'Mirá lo que ven ellos', texto: 'Con el selector Cantante / Admin ves la app como la ve el coro. Y el botón Ayuda del menú explica la pantalla en la que estás.' },
 ]
 
 // ─── Búsqueda y utilidades ───────────────────────────────────────────────────
