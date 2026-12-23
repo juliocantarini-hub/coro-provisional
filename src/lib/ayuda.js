@@ -23,6 +23,7 @@ export const CAPITULOS_CANTANTE = [
     rutas: [],
     bloques: [
       'Esta es la app de tu coro: el repertorio con sus partituras y audios, los ensayos, los avisos y un lugar para entrenar la voz, todo junto.',
+      'Funciona en el **celular**, la **tablet** y la **compu**: entrás con el mismo correo y contraseña, y ves lo mismo en todos lados. Se puede usar desde el navegador o instalarla (ver "Instalar la app").',
       { sub: 'Entrar por primera vez' },
       { pasos: [
         'En la pantalla de ingreso tocá **"Solicitá acceso"** y completá tus datos (nombre, voz, teléfono, fecha de nacimiento y correo).',
@@ -191,10 +192,10 @@ export const CAPITULOS_CANTANTE = [
   },
   {
     id: 'instalar', emoji: '📱', color: '#E1F5EE', titulo: 'Instalar la app',
-    resumen: 'Tenerla como un ícono más en tu celular, sin tiendas.',
+    resumen: 'Tenerla como un ícono más en tu celular o en tu compu, sin tiendas.',
     rutas: [],
     bloques: [
-      'La app se instala desde el navegador, sin pasar por Google Play ni App Store, y queda como un ícono en tu pantalla.',
+      'La app se instala desde el navegador, sin pasar por Google Play ni App Store, y queda como un ícono más. No es obligatorio: también la podés usar directamente desde el navegador, entrando al link del coro.',
       { sub: 'En Android (Chrome)' },
       { pasos: [
         'Abrí el link de la app del coro en **Chrome**.',
@@ -209,6 +210,13 @@ export const CAPITULOS_CANTANTE = [
         'Elegí **"Agregar a pantalla de inicio"** y tocá **Agregar**.',
         'Abrí siempre la app desde ese ícono: en iPhone las notificaciones solo funcionan así.',
       ] },
+      { sub: 'En la compu (Chrome o Edge)' },
+      { pasos: [
+        'Abrí el link de la app del coro en **Chrome** o **Edge**.',
+        'En la barra de direcciones, a la derecha, tocá el ícono de **instalar** (una pantallita con una flecha o un ➕). Si no aparece, abrí el menú **⋮** (o **⋯** en Edge) y buscá **"Instalar"** o **"Aplicaciones → Instalar este sitio como una aplicación"**.',
+        'Confirmá. La app se abre en su propia ventana y queda en el escritorio o en el menú de inicio, como un programa más.',
+      ] },
+      { nota: 'Para recibir las notificaciones también en la compu, entrá a **Mi perfil** desde ahí y tocá **"Activar notificaciones"**: cada aparato se activa por separado.' },
     ],
   },
   {
