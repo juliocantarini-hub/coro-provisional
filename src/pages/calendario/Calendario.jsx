@@ -247,7 +247,7 @@ export default function Calendario() {
               { label: 'Concierto',  ...TIPO_COLOR.concierto, borde: TIPO_COLOR.concierto.dot },
               { label: 'Reunión',    ...TIPO_COLOR.reunion,   borde: TIPO_COLOR.reunion.dot },
               { label: 'Otros',      ...TIPO_COLOR.extra,     borde: TIPO_COLOR.extra.dot },
-              { label: '🎂 Cumpleaños', bg: '#FFE4B8', borde: '#F5B95B' },
+              { label: 'Cumpleaños', bg: '#FFE4B8', borde: '#F5B95B' },
             ].map(l => (
               <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <div style={{ width: '11px', height: '11px', borderRadius: '3px', background: l.borde }} />
