@@ -113,9 +113,13 @@ export default function Ayuda() {
   if (capitulo) {
     return (
       <div ref={arriba} style={{ maxWidth: '720px' }}>
-        <button onClick={volver} style={{ background: 'none', border: 'none', cursor: 'pointer', color: VERDE, fontSize: '13px', padding: 0, marginBottom: '14px' }}>
-          ← Ayuda
-        </button>
+        {/* Volver: mismo botón que en Entrenamiento (pastilla verde clara, arriba a la derecha) */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+          <button onClick={volver}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '8px 16px', borderRadius: '18px', border: 'none', background: '#E1F5EE', color: '#04342C', fontSize: '12px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 1px 3px rgba(26,26,24,0.12)' }}>
+            ← Ayuda
+          </button>
+        </div>
         <div style={{ background: capitulo.color, borderRadius: '18px', padding: movil ? '20px 18px' : '24px 26px', marginBottom: '22px', display: 'flex', gap: '16px', alignItems: 'center' }}>
           <span style={{ width: '56px', height: '56px', flexShrink: 0, borderRadius: '16px', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>{capitulo.emoji}</span>
           <div>
@@ -131,19 +135,15 @@ export default function Ayuda() {
           {capitulo.bloques.map((b, k) => <Bloque key={k} b={b} />)}
         </div>
 
-        {/* Abajo: volver a la Ayuda (izquierda) e ir a la sección (derecha) */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginTop: '18px', flexWrap: 'wrap' }}>
-          <button onClick={volver}
-            style={{ height: '44px', padding: '0 18px', borderRadius: '10px', border: `2px solid ${VERDE}`, background: '#FFFFFF', color: VERDE, fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
-            ← Volver a la Ayuda
-          </button>
-          {capitulo.ir && (
+        {/* Abajo: ir a la sección */}
+        {capitulo.ir && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
             <button onClick={() => navigate(capitulo.ir)}
-              style={{ height: '44px', padding: '0 18px', borderRadius: '10px', border: 'none', background: VERDE, color: '#FFFFFF', fontSize: '14px', fontWeight: 600, cursor: 'pointer', marginLeft: 'auto' }}>
+              style={{ height: '44px', padding: '0 18px', borderRadius: '10px', border: 'none', background: VERDE, color: '#FFFFFF', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
               Ir a {capitulo.titulo} →
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     )
   }
