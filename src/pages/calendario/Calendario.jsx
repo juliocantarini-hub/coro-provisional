@@ -240,12 +240,20 @@ export default function Calendario() {
             </div>
           </div>
 
-          {/* Leyenda */}
-          <div style={{ display: 'flex', gap: '14px', marginTop: '10px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: '#FFF3E0', border: '1px solid #FFB74D' }} />
-              <span style={{ fontSize: '11px', color: '#888780' }}>Cumpleaños</span>
-            </div>
+          {/* Leyenda: los mismos colores que las etiquetas del calendario */}
+          <div style={{ display: 'flex', gap: '8px 14px', marginTop: '10px', flexWrap: 'wrap' }}>
+            {[
+              { label: 'Ensayo',     ...TIPO_COLOR.ensayo,    borde: TIPO_COLOR.ensayo.dot },
+              { label: 'Concierto',  ...TIPO_COLOR.concierto, borde: TIPO_COLOR.concierto.dot },
+              { label: 'Reunión',    ...TIPO_COLOR.reunion,   borde: TIPO_COLOR.reunion.dot },
+              { label: 'Otros',      ...TIPO_COLOR.extra,     borde: TIPO_COLOR.extra.dot },
+              { label: '🎂 Cumpleaños', bg: '#FFE4B8', borde: '#F5B95B' },
+            ].map(l => (
+              <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <div style={{ width: '11px', height: '11px', borderRadius: '3px', background: l.borde }} />
+                <span style={{ fontSize: '11px', color: '#888780' }}>{l.label}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}
