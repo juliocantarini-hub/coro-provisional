@@ -181,7 +181,7 @@ export default function Ayuda() {
         <div>
           <div style={{ fontSize: '13px', color: '#888780', margin: '0 0 12px' }}>
             {resultados.capitulos.length + resultados.problemas.length === 0
-              ? <>No encontramos nada con "{consulta}". Probá con otra palabra.</>
+              ? <>No encontré nada con "{consulta}". Probá con otra palabra.</>
               : <>Resultados para "{consulta}"</>}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: movil ? 'minmax(0,1fr)' : 'repeat(2, minmax(0,1fr))', gap: '10px', marginBottom: '16px' }}>
@@ -232,8 +232,8 @@ export default function Ayuda() {
 
       <div style={{ textAlign: 'center', fontSize: '12.5px', color: '#888780', margin: '28px 0 8px', lineHeight: 1.6 }}>
         {esDirector
-          ? <>¿Algo que no está acá? Escribinos al soporte de CORUM: <a href="https://wa.me/5491140441877" target="_blank" rel="noreferrer" style={{ color: VERDE, fontWeight: 600 }}>WhatsApp</a> o corum@recursocoral.com.ar</>
-          : <>¿Seguís con dudas, {perfil?.nombre?.split(' ')[0] || 'coralista'}? Consultá a la dirección de tu coro.</>}
+          ? <>¿Algo que no está acá? Escribime al soporte de CORUM: <a href="https://wa.me/5491140441877" target="_blank" rel="noreferrer" style={{ color: VERDE, fontWeight: 600 }}>WhatsApp</a> o corum@recursocoral.com.ar</>
+          : <>¿Seguís con dudas, {perfil?.nombre?.split(' ')[0] || 'coralista'}? Escribime.</>}
       </div>
     </div>
   )

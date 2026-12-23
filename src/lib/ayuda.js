@@ -26,12 +26,12 @@ export const CAPITULOS_CANTANTE = [
       { sub: 'Entrar por primera vez' },
       { pasos: [
         'En la pantalla de ingreso tocá **"Solicitá acceso"** y completá tus datos (nombre, voz, teléfono, fecha de nacimiento y correo).',
-        'La dirección recibe tu pedido y te aprueba. Hasta entonces vas a ver un aviso de "pendiente de aprobación".',
+        'Me llega tu pedido y te apruebo. Hasta entonces vas a ver un aviso de "pendiente de aprobación".',
         'Una vez aprobado, entrás con tu correo y tu contraseña.',
       ] },
       { sub: 'El menú' },
       'En la computadora el menú está siempre a la izquierda. En el celular se abre con el botón **☰** de arriba a la izquierda. Está ordenado en dos grupos: **Mi coro** (repertorio, entrenamiento, calendario, avisos, encuestas y textos) y **Yo** (tu asistencia, tus compañeros y tu perfil).',
-      { nota: 'El botón **Ayuda** del menú abre esta guía. Y el botón redondo **?** de abajo a la derecha abre directo la ayuda de la pantalla en la que estás.' },
+      { nota: 'Cuando tengas una duda, entrá a **Ayuda** en el menú: ahí está esta guía.' },
     ],
   },
   {
@@ -55,12 +55,12 @@ export const CAPITULOS_CANTANTE = [
     resumen: 'Las obras del coro con su partitura, los audios de tu voz y tu avance.',
     rutas: ['/repertorio'], ir: '/repertorio',
     bloques: [
-      'Acá están todas las obras que publicó la dirección. Podés filtrarlas: **Todas**, **Próximo ensayo**, **En estudio** y **Repertorio activo**.',
+      'Acá están todas las obras que publiqué. Podés filtrarlas: **Todas**, **Próximo ensayo**, **En estudio** y **Repertorio activo**.',
       { sub: 'Dentro de una obra' },
       { lista: [
         '**Partitura en PDF**, con botones para abrirla, descargarla o imprimirla.',
         '**Audios:** el general y el de cada cuerda. El de tu voz está marcado con ★.',
-        '**Notas de la dirección** con indicaciones para estudiarla.',
+        '**Mis notas** con indicaciones para estudiarla.',
       ] },
       { sub: 'Tu avance' },
       'En cada obra marcás cómo vas: **Pendiente**, **En progreso** o **Estudiada ✓**. En la lista vas a ver "◐ En progreso" o "✓ Estudiada" al lado de cada título.',
@@ -95,15 +95,15 @@ export const CAPITULOS_CANTANTE = [
     bloques: [
       'Muestra todos los eventos publicados del coro. Tenés dos vistas: **Lista** (lo que viene, en orden) y **Mes** (el calendario, con los cumpleaños de los integrantes).',
       { sub: 'Dentro de un evento' },
-      'Ves fecha, hora, lugar, las obras que se van a trabajar y las indicaciones de la dirección.',
+      'Ves fecha, hora, lugar, las obras que vamos a trabajar y mis indicaciones.',
       { sub: 'Confirmar asistencia' },
-      'Marcá **Asistiré ✓**, **No podré ir** o **Aún no sé**. A la dirección le sirve muchísimo para organizar el ensayo. También podés confirmarlo desde Inicio cuando el evento está cerca.',
+      'Marcá **Asistiré ✓**, **No podré ir** o **Aún no sé**. A mí me sirve muchísimo para organizar el ensayo. También podés confirmarlo desde Inicio cuando el evento está cerca.',
       { nota: 'El día anterior te llega un recordatorio al celular. Si marcaste "No podré ir", no te llega.' },
     ],
   },
   {
     id: 'avisos', emoji: '🔔', color: '#FAECE7', titulo: 'Avisos',
-    resumen: 'Los comunicados de la dirección, con obras, eventos y encuestas.',
+    resumen: 'Mis comunicados, con obras, eventos y encuestas.',
     rutas: ['/avisos'], ir: '/avisos',
     bloques: [
       'Acá llegan los comunicados del coro. Los que no leíste tienen un punto de color y la campanita de arriba muestra cuántos son.',
@@ -129,7 +129,7 @@ export const CAPITULOS_CANTANTE = [
       { lista: [
         'Podés **guardar y terminar después**: tus respuestas quedan guardadas.',
         'Cuando está completo, tocá **Enviar**.',
-        'Solo vos y la dirección ven tus respuestas; el resto del coro no.',
+        'Tus respuestas las vemos solo vos y yo; el resto del coro no.',
       ] },
     ],
   },
@@ -138,7 +138,7 @@ export const CAPITULOS_CANTANTE = [
     resumen: 'Letras, traducciones y pronunciación de las obras.',
     rutas: ['/blog'], ir: '/blog',
     bloques: [
-      'La dirección publica acá los textos de las obras: la letra original, la traducción y la guía de pronunciación. Algunos traen un PDF que se ve en la misma pantalla.',
+      'Acá publico los textos de las obras: la letra original, la traducción y la guía de pronunciación. Algunos traen un PDF que se ve en la misma pantalla.',
       'Los textos **destacados** aparecen arriba de todo.',
     ],
   },
@@ -147,8 +147,8 @@ export const CAPITULOS_CANTANTE = [
     resumen: 'Tu historial de presentes, ausentes y justificados.',
     rutas: ['/asistencia'], ir: '/asistencia',
     bloques: [
-      'Muestra la asistencia que tomó la dirección en cada ensayo: **Presente**, **Ausente** o **Justificado**, y un gráfico con tu porcentaje de cada mes.',
-      { nota: 'Es distinta de la confirmación previa ("Asistiré"): esta es la lista que se toma en el ensayo. Solo la dirección la puede cambiar.' },
+      'Muestra la asistencia que tomo en cada ensayo: **Presente**, **Ausente** o **Justificado**, y un gráfico con tu porcentaje de cada mes.',
+      { nota: 'Es distinta de la confirmación previa ("Asistiré"): esta es la lista que tomo en el ensayo. Solo yo la puedo cambiar.' },
     ],
   },
   {
@@ -169,7 +169,7 @@ export const CAPITULOS_CANTANTE = [
         '**Tus datos:** nombre, cuerda, teléfono, fecha de nacimiento y correo.',
         '**Tamaño de letra:** normal, mediana o grande, si te cuesta leer.',
         '**Notificaciones:** desde acá las activás en cada celular o compu que uses.',
-        '**Tu resumen de la temporada**, cuando la dirección lo publica.',
+        '**Tu resumen de la temporada**, cuando lo publico.',
         '**Cambiar contraseña.**',
       ] },
     ],
@@ -197,14 +197,14 @@ export const CAPITULOS_CANTANTE = [
       'La app se instala desde el navegador, sin pasar por Google Play ni App Store, y queda como un ícono en tu pantalla.',
       { sub: 'En Android (Chrome)' },
       { pasos: [
-        'Abrí la dirección de tu coro en **Chrome**.',
+        'Abrí el link de la app del coro en **Chrome**.',
         'Tocá los tres puntos **⋮** arriba a la derecha.',
         'Elegí **"Instalar app"** o **"Agregar a pantalla de inicio"** y confirmá.',
       ] },
       { nota: 'Si aparece un aviso de Google Play Protect, tocá "Instalar de todas formas": es normal en apps que no están en la tienda.' },
       { sub: 'En iPhone (Safari)' },
       { pasos: [
-        'Abrí la dirección de tu coro en **Safari** (en iPhone tiene que ser Safari).',
+        'Abrí el link de la app del coro en **Safari** (en iPhone tiene que ser Safari).',
         'Tocá el botón de compartir **□↑** abajo.',
         'Elegí **"Agregar a pantalla de inicio"** y tocá **Agregar**.',
         'Abrí siempre la app desde ese ícono: en iPhone las notificaciones solo funcionan así.',
@@ -216,7 +216,7 @@ export const CAPITULOS_CANTANTE = [
     resumen: 'Cómo fue tu año en el coro, en una tarjeta.',
     rutas: ['/temporada'],
     bloques: [
-      'Al terminar el año, la dirección publica un resumen para cada integrante: asistencia, conciertos, obras, tu dedicación al estudio y un mensaje personal. Cuando está listo aparece en Inicio, y siempre lo podés volver a ver desde **Mi perfil**.',
+      'Al terminar el año publico un resumen para cada integrante: asistencia, conciertos, obras, tu dedicación al estudio y un mensaje personal. Cuando está listo aparece en Inicio, y siempre lo podés volver a ver desde **Mi perfil**.',
     ],
   },
   {
@@ -224,9 +224,9 @@ export const CAPITULOS_CANTANTE = [
     resumen: 'Qué pasa con la app en las vacaciones del coro.',
     rutas: [],
     bloques: [
-      'Durante el receso la app muestra menos secciones: siempre **Inicio**, **Entrenamiento** (si la dirección lo dejó abierto) y **Mi perfil**. En Inicio vas a ver una tarjeta con el mensaje de la dirección y cuántos días faltan para volver.',
+      'Durante el receso la app muestra menos secciones: siempre **Inicio**, **Entrenamiento** (si lo dejo abierto) y **Mi perfil**. En Inicio vas a ver una tarjeta con mi mensaje y cuántos días faltan para volver.',
       { sub: '🎯 Desafío del receso' },
-      'Si la dirección lo activó, la meta es entrenar una cantidad de días antes de la vuelta. Cuenta cada día que completás al menos un ejercicio de Entrenamiento. Tu avance se ve en Inicio y en Entrenamiento.',
+      'Si lo activo, la meta es entrenar una cantidad de días antes de la vuelta. Cuenta cada día que completás al menos un ejercicio de Entrenamiento. Tu avance se ve en Inicio y en Entrenamiento.',
     ],
   },
 ]
@@ -446,15 +446,15 @@ export const PROBLEMAS = [
   },
   {
     pregunta: 'Me olvidé la contraseña',
-    respuesta: [ 'En la pantalla de ingreso tocá **"¿Olvidaste tu contraseña?"** y seguí el mail que te llega. Si no te llega, pedile a la dirección que te genere una contraseña temporal.' ],
+    respuesta: [ 'En la pantalla de ingreso tocá **"¿Olvidaste tu contraseña?"** y seguí el mail que te llega. Si no te llega, avisame y te genero una contraseña temporal.' ],
   },
   {
     pregunta: 'Me registré pero dice "pendiente de aprobación"',
-    respuesta: [ 'La dirección tiene que aprobar tu pedido. Cuando lo haga, vas a poder entrar con tu correo y contraseña.' ],
+    respuesta: [ 'Tengo que aprobar tu pedido. Cuando lo haga, vas a poder entrar con tu correo y contraseña.' ],
   },
   {
     pregunta: 'La partitura o el audio no cargan',
-    respuesta: [ 'Necesitan conexión, porque están en Google Drive. Probá con otra red o esperá unos segundos. Si a todos les pasa con la misma obra, avisale a la dirección: puede ser que el archivo no esté compartido.' ],
+    respuesta: [ 'Necesitan conexión, porque están en Google Drive. Probá con otra red o esperá unos segundos. Si a todos les pasa con la misma obra, avisame: puede ser que el archivo no esté compartido.' ],
   },
   {
     pregunta: 'No veo lo último que se agregó a la app',
@@ -466,7 +466,7 @@ export const PROBLEMAS = [
   },
   {
     pregunta: '¿Se guarda mi voz cuando me grabo?',
-    respuesta: [ 'No. La grabación de "Grabarme y ver informe" se analiza en tu celular y se descarta. La dirección solo recibe los números del informe.' ],
+    respuesta: [ 'No. La grabación de "Grabarme y ver informe" se analiza en tu celular y se descarta. Yo solo recibo los números del informe.' ],
   },
   {
     pregunta: 'Cambié de celular',
@@ -480,11 +480,11 @@ export const PROBLEMAS = [
 
 // Recorrido de bienvenida (la primera vez que entra alguien nuevo)
 export const RECORRIDO_CANTANTE = [
-  { emoji: '🎶', titulo: '¡Bienvenida/o, {nombre}!', texto: 'Esta es la app de {coro}. Te mostramos en un minuto lo que vas a encontrar.' },
+  { emoji: '🎶', titulo: '¡Bienvenida/o, {nombre}!', texto: 'Esta es la app de {coro}. Te muestro en un minuto lo que vas a encontrar.' },
   { emoji: '🎵', titulo: 'Repertorio', texto: 'Las obras del coro con su partitura y el audio de tu voz (marcado con ★). Marcá cómo vas con cada una.' },
   { emoji: '🎙️', titulo: 'Entrenamiento', texto: 'Ejercicios de técnica vocal, afinación con informe, ritmo y lecciones para entender la partitura.' },
-  { emoji: '📅', titulo: 'Calendario y avisos', texto: 'Los ensayos y conciertos, con un toque para confirmar si vas. Y los comunicados de la dirección, siempre a mano.' },
-  { emoji: '🔔', titulo: 'Activá las notificaciones', texto: 'Desde Mi perfil, para enterarte de lo nuevo sin abrir la app. Y si tenés dudas, entrá a Ayuda en el menú.' },
+  { emoji: '📅', titulo: 'Calendario y avisos', texto: 'Los ensayos y conciertos, con un toque para confirmar si vas. Y mis avisos, siempre a mano.' },
+  { emoji: '🔔', titulo: 'Activá las notificaciones', texto: 'Desde Mi perfil, para enterarte de lo nuevo sin abrir la app. Y si tenés alguna duda, entrá a Ayuda en el menú.' },
 ]
 export const RECORRIDO_DIRECCION = [
   { emoji: '🎛️', titulo: '¡Hola, {nombre}!', texto: 'Este es el panel de {coro}. Desde acá cargás el contenido y seguís al coro.' },
