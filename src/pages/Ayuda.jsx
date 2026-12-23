@@ -111,9 +111,6 @@ export default function Ayuda() {
 
   // ─── Un capítulo ───
   if (capitulo) {
-    const lista = esDeDireccion ? CAPITULOS_DIRECCION : CAPITULOS_CANTANTE
-    const i = lista.indexOf(capitulo)
-    const anterior = lista[i - 1], siguiente = lista[i + 1]
     return (
       <div ref={arriba} style={{ maxWidth: '720px' }}>
         <button onClick={volver} style={{ background: 'none', border: 'none', cursor: 'pointer', color: VERDE, fontSize: '13px', padding: 0, marginBottom: '14px' }}>
@@ -134,19 +131,17 @@ export default function Ayuda() {
           {capitulo.bloques.map((b, k) => <Bloque key={k} b={b} />)}
         </div>
 
-        {capitulo.ir && (
-          <button onClick={() => navigate(capitulo.ir)}
-            style={{ marginTop: '16px', height: '42px', padding: '0 18px', borderRadius: '10px', border: 'none', background: VERDE, color: '#FFFFFF', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
-            Ir a {capitulo.titulo} →
+        {/* Abajo: volver a la Ayuda (izquierda) e ir a la sección (derecha) */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginTop: '18px', flexWrap: 'wrap' }}>
+          <button onClick={volver}
+            style={{ height: '44px', padding: '0 18px', borderRadius: '10px', border: `2px solid ${VERDE}`, background: '#FFFFFF', color: VERDE, fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+            ← Volver a la Ayuda
           </button>
-        )}
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginTop: '24px', flexWrap: 'wrap' }}>
-          {anterior ? (
-            <button onClick={() => abrir(anterior.id)} style={navBtn}>← {anterior.emoji} {anterior.titulo}</button>
-          ) : <span />}
-          {siguiente && (
-            <button onClick={() => abrir(siguiente.id)} style={navBtn}>{siguiente.emoji} {siguiente.titulo} →</button>
+          {capitulo.ir && (
+            <button onClick={() => navigate(capitulo.ir)}
+              style={{ height: '44px', padding: '0 18px', borderRadius: '10px', border: 'none', background: VERDE, color: '#FFFFFF', fontSize: '14px', fontWeight: 600, cursor: 'pointer', marginLeft: 'auto' }}>
+              Ir a {capitulo.titulo} →
+            </button>
           )}
         </div>
       </div>
@@ -238,5 +233,3 @@ export default function Ayuda() {
     </div>
   )
 }
-
-const navBtn = { background: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '10px', padding: '9px 14px', fontSize: '13px', color: '#5F5E5A', cursor: 'pointer' }
