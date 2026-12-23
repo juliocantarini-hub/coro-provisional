@@ -252,9 +252,10 @@ export default function AppLayout({ children }) {
         </header>
       )}
 
-      {!esMovil && !enAyuda && (
+      {/* "?" flotante: abre la ayuda de la pantalla en la que estás */}
+      {!enAyuda && (
         <button onClick={abrirAyuda} aria-label="Ayuda de esta pantalla" title="Ayuda de esta pantalla"
-          style={{ position: 'fixed', right: '22px', bottom: '22px', zIndex: 35, width: '44px', height: '44px', borderRadius: '50%', border: 'none', background: '#0F6E56', color: '#FFFFFF', fontSize: '19px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,0.18)' }}>
+          style={{ position: 'fixed', right: esMovil ? '16px' : '22px', bottom: esMovil ? 'calc(16px + env(safe-area-inset-bottom, 0px))' : '22px', zIndex: 35, width: esMovil ? '42px' : '44px', height: esMovil ? '42px' : '44px', borderRadius: '50%', border: 'none', background: '#0F6E56', color: '#FFFFFF', fontSize: '19px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,0.18)' }}>
           ?
         </button>
       )}
@@ -268,7 +269,7 @@ export default function AppLayout({ children }) {
         // En mobile, la barra superior fija mide 56px — este padding le deja lugar.
         // Se suma env(safe-area-inset-top) porque, instalada como PWA, la barra de
         // estado del teléfono puede superponerse al contenido si no se reserva.
-        padding: esMovil ? 'calc(72px + env(safe-area-inset-top, 0px)) 16px 24px' : '28px 32px',
+        padding: esMovil ? 'calc(72px + env(safe-area-inset-top, 0px)) 16px 76px' : '28px 32px 80px',
         flex: 1, minWidth: 0, minHeight: '100vh', width: esMovil ? '100%' : 'auto', zoom: zoom,
       }}>
         {esDireccion && !['/admin', '/admin/estado-app'].includes(location.pathname) && <BannerEstadoApp estado={estadoApp.estado} modo={estadoApp.modo} vistaCantante={!location.pathname.startsWith('/admin')} />}

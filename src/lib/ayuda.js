@@ -31,7 +31,7 @@ export const CAPITULOS_CANTANTE = [
       ] },
       { sub: 'El menú' },
       'En la computadora el menú está siempre a la izquierda. En el celular se abre con el botón **☰** de arriba a la izquierda. Está ordenado en dos grupos: **Mi coro** (repertorio, entrenamiento, calendario, avisos, encuestas y textos) y **Yo** (tu asistencia, tus compañeros y tu perfil).',
-      { nota: 'El botón **Ayuda** del menú abre esta guía. En la compu, el **?** de abajo a la derecha abre directo la ayuda de la pantalla en la que estás.' },
+      { nota: 'El botón **Ayuda** del menú abre esta guía. Y el botón redondo **?** de abajo a la derecha abre directo la ayuda de la pantalla en la que estás.' },
     ],
   },
   {

@@ -164,8 +164,8 @@ export default function Ayuda() {
   return (
     <div ref={arriba} style={{ maxWidth: '900px' }}>
       <div style={{ background: 'linear-gradient(135deg, #0A4A3A 0%, #0F6E56 100%)', borderRadius: '18px', padding: movil ? '22px 18px' : '28px 28px', marginBottom: '18px', color: '#FFFFFF' }}>
-        <h2 style={{ fontFamily: 'Georgia, serif', fontSize: movil ? '24px' : '28px', fontWeight: 'normal', margin: '0 0 4px' }}>¿En qué te ayudamos?</h2>
-        <p style={{ fontSize: '14px', color: 'rgba(159,225,203,0.9)', margin: '0 0 16px' }}>Todo lo que necesitás para usar la app de {CORO}.</p>
+        <h2 style={{ fontFamily: 'Georgia, serif', fontSize: movil ? '24px' : '28px', fontWeight: 'normal', margin: '0 0 4px' }}>¿En qué te ayudo?</h2>
+        <p style={{ fontSize: '14px', color: 'rgba(159,225,203,0.9)', margin: '0 0 16px' }}>Todo lo que necesitás para usar la app de nuestro coro.</p>
         <div style={{ position: 'relative' }}>
           <span aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '15px' }}>🔍</span>
           <input value={consulta} onChange={e => setConsulta(e.target.value)} placeholder="Buscá: audio, contraseña, notificaciones…" aria-label="Buscar en la ayuda"
